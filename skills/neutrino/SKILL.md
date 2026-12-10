@@ -35,7 +35,7 @@ Read-only. Find the intents as in `resume` (step 1), reading the files of each o
 
 - intent, profile, workspace (worktree path or branch), current phase and round;
 - phases done, planned and skipped;
-- if there is a plan: task count by status and the blocked ones with the reason (`plan/PROGRESS.md`);
+- if there is a plan: whether the Construction gate was confirmed, task count by status and the blocked ones with the reason (`plan/PROGRESS.md`);
 - open items and accepted conflicts, if any;
 - the next step.
 

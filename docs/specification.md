@@ -177,16 +177,17 @@ Turns all the documentation into a task plan ordered by dependency.
   3. Generates one file per task in `plan/tasks/`.
   4. Generates `DEPEND.md` with the mermaid graph and the waves of tasks that can run in parallel.
   5. Checks coverage: every `FR-n` with Must priority must be in at least one task.
-  6. Presents the plan to the user for approval before starting Construction.
+  6. Presents the plan to the user for approval. Construction itself starts at its own gate.
 - **Naming:** `T-n Summary in a few words` (for example `T-1 Sign-up`, `T-2 Login Flow`). File: `T-1-sign-up.md`.
 - **Content of each task:** goal, requirements covered (`FR-n`, `NFR-n`, `M-n`), dependencies, acceptance criteria, test type (unit, e2e or both) and files likely to be touched.
 - **Output:** `plan/tasks/`, `DEPEND.md` and `PROGRESS.md` initialized with all tasks as Pending.
 
 ### 7. Construction (automatic)
 
-Implements the tasks, one by one, in topological order, without user intervention unless something blocks.
+Implements the tasks, one by one, in topological order. After the user confirms the gate, it runs without user intervention unless something blocks.
 
 - **Branch:** one per intent, `neutrino/NNN-slug`, checked out in the intent's workspace (a worktree or the project directory). Every command of the phase runs there.
+- **Construction gate:** before the first task, the agent tells the user how many tasks will be built, in how many waves and how many start out blocked, and asks for confirmation to start. The answer goes to the audit and to the `Execution` section of `PROGRESS.md`, so the gate is asked once per plan. If the user answers "not now", the intent stays at the gate and `resume` comes back to it.
 - **Cycle of each task:**
   1. Marks the task as In progress in `PROGRESS.md`.
   2. Implements the code.
@@ -357,7 +358,7 @@ Folders for skipped phases are not created.
 | `refined-mockups/` | `M-n` screens in HTML and CSS, the navigation `index.html` and `REVIEW.md` with the feedback from each round. |
 | `plan/tasks/` | One file per `T-n` task. |
 | `plan/DEPEND.md` | Mermaid dependency graph and the waves of parallel tasks. |
-| `plan/PROGRESS.md` | Status of each task (Pending, In progress, Done, Blocked), what is in progress now and the reason for each block. |
+| `plan/PROGRESS.md` | The gates, whether the Construction gate was confirmed, the status of each task (Pending, In progress, Done, Blocked), what is in progress now and the reason for each block. |
 
 ## Skill and agent architecture
 
@@ -447,7 +448,7 @@ Refs: T-4, FR-5, FR-6
 - The user can end any round and move on at any time.
 - The user can reopen any earlier phase at any time.
 - The agent never invents a requirement: if information is missing during Construction, the task is blocked and the user is consulted.
-- The plan only becomes code after the user approves it.
+- The plan only becomes code after the user approves it and confirms the Construction gate.
 
 ### Versioning
 

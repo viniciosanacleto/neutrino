@@ -1,11 +1,11 @@
 ---
 name: neutrino-build
-description: Neutrino phase 7 (Construction). Walks the task graph in topological order and, for each T-n task, invokes the task-builder and the reviewer, runs the build, lint and test gates, updates PROGRESS.md and makes a Conventional Commits commit. Runs without user intervention unless something blocks. Use when the intent's STATE.md points to the Construction phase.
+description: Neutrino phase 7 (Construction). Walks the task graph in topological order and, for each T-n task, invokes the task-builder and the reviewer, runs the build, lint and test gates, updates PROGRESS.md and makes a Conventional Commits commit. Starts with a gate that tells the user how many tasks will be built and asks for confirmation; after that it runs without user intervention unless something blocks. Use when the intent's STATE.md points to the Construction phase.
 ---
 
 # Construction (automatic)
 
-Implements the tasks of the approved plan, one by one, in topological order, without user intervention unless something blocks. You are the conductor: the `task-builder` implements, the `reviewer` checks, and you take care of the state, `PROGRESS.md` and the commits.
+Implements the tasks of the approved plan, one by one, in topological order. It starts with a gate, where the user confirms the start; after that it runs without user intervention unless something blocks. You are the conductor: the `task-builder` implements, the `reviewer` checks, and you take care of the state, `PROGRESS.md` and the commits.
 
 Read first, in `../neutrino/references/`: `core.md`, `worktrees.md`, `conflicts.md`, `audit.md`, `commits.md`.
 
@@ -15,7 +15,32 @@ Read first, in `../neutrino/references/`: `core.md`, `worktrees.md`, `conflicts.
 2. Confirm that you are in the intent's workspace (`Workspace` in `STATE.md`): in worktree mode, the intent's worktree, with the environment prepared (`worktrees.md`); in both modes, on the branch `neutrino/NNN-slug`. Every command of this phase, yours and the subagents', runs there.
 3. Update `STATE.md` (Construction phase).
 4. Read `plan/DEPEND.md` and `plan/PROGRESS.md` and identify the gates (build, lint and test commands, at the top of `PROGRESS.md`).
-5. If a task is In progress, follow **Resuming** before picking a new one.
+5. If the **Construction gate** in the `Execution` section of `PROGRESS.md` is Pending, run the gate below before touching any task.
+6. If a task is In progress, follow **Resuming** before picking a new one.
+
+## Construction gate
+
+No task starts before the user confirms. The plan approval says the plan is right; the gate says "build it now".
+
+1. **Count** from `PROGRESS.md` and `DEPEND.md`: the tasks that will be built (the Pending ones), the waves they are in, and how many of them start out blocked because they depend on an open item.
+2. **Inform and ask**, in the standard question format (`questions.md`), in the conversation. The question states the numbers: "The plan has 12 tasks in 4 waves; 1 starts blocked (T-9, open item Q4 of FR). Start Construction?"
+
+   ```markdown
+   Options:
+   A. (Suggested) Start Construction
+   B. Not now
+   X. Other option. Describe.
+   ```
+
+3. **Record** the answer in `AUDIT.md` (`Actor: User`, `Artifact: plan/PROGRESS.md`), with the task count in `Choice`.
+4. Depending on the answer:
+   - **Start:** set **Construction gate** to `Confirmed at <timestamp>` in `PROGRESS.md` and go on to the first task. The change is committed along with the first task.
+   - **Not now:** leave the gate as Pending, write in `STATE.md` that the next step is to confirm the Construction gate, commit `docs(neutrino): hold construction of intent NNN-slug` and stop. `resume` comes back to this gate.
+   - **Anything else** (adjust the plan, reopen a phase): go back to Pre-Construction or follow `conflicts.md`. The gate stays Pending.
+
+The gate is asked once per plan. When a reopening changes the plan after the gate was confirmed, the approval asked in step 5 of the reopening procedure (`conflicts.md`) states the new number of tasks to build and stands in for the gate.
+
+A `PROGRESS.md` with no `Execution` section comes from an intent planned before the gate existed: if any task is already In progress, Done or Blocked, treat the gate as confirmed; if all are Pending, add the section and run the gate.
 
 ## Choosing the next task
 
@@ -32,7 +57,7 @@ The next task is the lowest-numbered one that is Pending and whose dependencies 
    - **Rejected:** send the findings back to the builder and repeat from step 2. This counts as one attempt.
 6. **Finish.** Mark the task as Done in `PROGRESS.md`, clear **In progress now** and make **one commit** with code, tests and `PROGRESS.md` together, as described in `commits.md`, with the footer `Refs: T-n, FR-n...`.
 
-After each commit, choose the next task. Do not stop to ask for confirmation between tasks: the plan approval has already been given.
+After each commit, choose the next task. Do not stop to ask for confirmation between tasks: the gate has already been confirmed.
 
 ## Decisions during Construction
 
@@ -73,7 +98,7 @@ The end result is the same as sequential execution: one commit per task, with ga
 
 ## Resuming
 
-Read `STATE.md` and `PROGRESS.md`. For a task In progress:
+Read `STATE.md` and `PROGRESS.md`. If the Construction gate is Pending, run it; a confirmed gate is not asked again. For a task In progress:
 
 - **A commit for it already exists** (`git log --grep "T-n"`): `PROGRESS.md` is out of date. Fix the status and carry on.
 - **No commit and the working tree has changes:** inspect them against the task file. If the work is consistent (it compiles, it heads in the task's direction), continue from it, passing the builder what already exists. If it is inconsistent, discard it and restart the task. Record the decision in `AUDIT.md` (`Actor: Agent`).

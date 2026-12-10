@@ -19,7 +19,7 @@ Pass the planner the path of the intent folder. It reads all the documents and t
 
 - `plan/tasks/T-n-slug.md`, one file per task;
 - `plan/DEPEND.md`, with the mermaid graph and the waves;
-- `plan/PROGRESS.md`, with all tasks as Pending;
+- `plan/PROGRESS.md`, with all tasks as Pending and the Construction gate as Pending;
 - a report with the coverage and the doubts it found.
 
 ### 2. Check the plan
@@ -49,11 +49,11 @@ Ask, in the standard format: approve, adjust the plan, or reopen a phase. Adjust
 
 1. Record the plan approval in `AUDIT.md` (`Actor: User`, `Artifact: plan/DEPEND.md`).
 2. End the phase as described in "Ending a phase" in `core.md`. Commit: `docs(neutrino): add task plan for intent NNN-slug`.
-3. Tell the user that Construction runs without intervention, unless something blocks, and load `neutrino-build`.
+3. Tell the user that Construction opens with a gate, which states how many tasks will be built and asks for confirmation to start, and that after it Construction runs without intervention unless something blocks. Load `neutrino-build`.
 
 ## Output
 
-`plan/tasks/`, `plan/DEPEND.md` and `plan/PROGRESS.md` initialized with all tasks as Pending.
+`plan/tasks/`, `plan/DEPEND.md` and `plan/PROGRESS.md` initialized with all tasks as Pending and the Construction gate as Pending.
 
 ## Resuming
 

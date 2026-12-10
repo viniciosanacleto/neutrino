@@ -8,6 +8,10 @@
 | Lint | `[command]` |
 | Tests | `[command for the whole suite]` |
 
+## Execution
+
+- **Construction gate**: [Pending | Confirmed at YYYY-MM-DD HH:mm:ss]
+
 ## In progress now
 
 [T-n Summary | -]

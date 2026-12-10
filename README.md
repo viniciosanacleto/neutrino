@@ -198,7 +198,9 @@ In harnesses without commands, ask in plain text: "neutrino resume".
 
 ### During Construction
 
-Construction runs without intervention. For each task, the agent implements it, writes the tests (unit tests for backend, e2e for frontend), runs build, lint and the whole suite, goes through a review against the acceptance criteria, and makes a commit:
+Construction opens with a **gate**: the agent tells you how many tasks the plan has, in how many waves, and asks for confirmation to start. You can answer "not now" and come back later with `/neutrino resume`.
+
+After the gate, Construction runs without intervention. For each task, the agent implements it, writes the tests (unit tests for backend, e2e for frontend), runs build, lint and the whole suite, goes through a review against the acceptance criteria, and makes a commit:
 
 ```text
 feat(auth): add Google sign-in
