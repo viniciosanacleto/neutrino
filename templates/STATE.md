@@ -14,13 +14,15 @@
 
 ## Phases
 
-| # | Phase | Plan | Status |
-| --- | --- | --- | --- |
-| 1 | Initiation | Yes | [Pending \| In progress \| Done] |
-| 2 | Ideation | [Yes \| Skipped] | [Pending \| In progress \| Done \| -] |
-| 3 | Functional Requirements | [Yes \| Skipped] | [...] |
-| 4 | Non-Functional Requirements | [Full \| Reduced \| Skipped] | [...] |
-| 5 | Refined Mockup | [Yes \| Skipped] | [...] |
-| 6 | Pre-Construction | Yes | [...] |
-| 7 | Construction | Yes | [...] |
-| 8 | Closing | Yes | [...] |
+<!-- Confidence: loop phases only, updated at the end of every round. "-" before the first round and for the other phases. -->
+
+| # | Phase | Plan | Status | Confidence |
+| --- | --- | --- | --- | --- |
+| 1 | Initiation | Yes | [Pending \| In progress \| Done] | - |
+| 2 | Ideation | [Yes \| Skipped] | [Pending \| In progress \| Done \| -] | [n% (Low \| Medium \| High) \| -] |
+| 3 | Functional Requirements | [Yes \| Skipped] | [...] | [...] |
+| 4 | Non-Functional Requirements | [Full \| Reduced \| Skipped] | [...] | [...] |
+| 5 | Refined Mockup | [Yes \| Skipped] | [...] | [...] |
+| 6 | Pre-Construction | Yes | [...] | - |
+| 7 | Construction | Yes | [...] | - |
+| 8 | Closing | Yes | [...] | - |

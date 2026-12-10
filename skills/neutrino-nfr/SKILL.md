@@ -68,7 +68,17 @@ At the end of each round, show:
 - whether any `FR-n` requires something that has no technical decision yet (for example, a history FR with no persistence decision);
 - open items and accepted conflicts.
 
-Recommend moving on when the one-way decisions are made and the gates are defined.
+Then show the confidence and the recommendation, as described in "Confidence" and "Keep pushing" in `loop.md`.
+
+**Confidence points:**
+
+- each focus topic (stack, architecture, persistence, integrations, security, performance, observability, deployment, test tooling) has a decision or was inherited from the context: 1 point per topic. In reduced mode, only the topics the intent touches count;
+- each gate command (build, lint, tests) is defined: 1 point per gate;
+- each `FR-n` that requires a technical decision has one: 1 point per such requirement;
+- each `NFR-n` is verifiable (it has a number, a tool or a condition that can be checked): 1 point per requirement;
+- each decision in the log has the alternatives considered and the reason: 1 point per decision.
+
+Suggest another round while any of these is open. One-way decisions come first: do not recommend moving on with one of them undecided. Recommend moving on when the topics are decided or inherited, the gates are defined and you have no question left that would change `NFR.md`. In reduced mode with nothing technical to change, the phase can reach 100% without a round: say so and propose moving on.
 
 ## Ending
 

@@ -194,7 +194,17 @@ In harnesses without commands, ask in plain text: "neutrino resume".
 - Rounds of **up to 3 questions** are asked in the conversation.
 - Rounds with **more than 3 questions** arrive in a file, for example `.neutrino/intents/001-social-login/fr/question-fr-02.md`. Fill in the `Answer:` field of each question with the option letter or free text, and tell the agent when you are done.
 - Option **A** is always the one the agent suggests. The **Door Type** tells you whether the decision is hard to reverse (one-way) or easy (two-way).
-- At the end of each round, the agent shows what is covered and recommends continuing or moving on. The decision is yours, and you can end a phase at any time: unanswered questions are recorded as open items.
+- At the end of each round, the agent shows what is covered and a **confidence level**, a percentage and a level (Low, Medium or High) based on how many of the phase's points are covered, with the list of what is still open:
+
+  ```text
+  Confidence: 70% (Medium) — 14 of 20 points covered
+  Still open:
+  - F-4 has no outcome defined
+  - concurrency not discussed in F-2
+  ```
+
+- While the agent sees questions that would still change the document, it **suggests another round** and says what that round would cover. It recommends moving on only when it has nothing relevant left to ask.
+- The decision is yours, and you can end a phase at any time: unanswered questions are recorded as open items, and the phase keeps the confidence it ended with in `STATE.md`.
 
 ### During Construction
 

@@ -93,7 +93,7 @@ When the user decides to move on, do this in order:
 1. Confirm that the phase document is consolidated, with the **Open items** listed.
 2. Add to `.neutrino/BACKLOG.md` what the phase decided to leave out, if anything (see `backlog.md`).
 3. Record the advance in `AUDIT.md` (see `audit.md`).
-4. Update `STATE.md`: phase done, next planned phase as current, round `-`.
+4. Update `STATE.md`: phase done, next planned phase as current, round `-`. A loop phase keeps in its row the confidence it ended with (`loop.md`).
 5. Commit the documentation: `docs(neutrino): <what the phase produced>` (see `commits.md`), including `.neutrino/BACKLOG.md` if it changed.
 6. Tell the user, in one or two sentences, what the phase produced, which backlog entries were added and which phase is next. Load the next phase's skill (through the harness's skill mechanism or by reading its `SKILL.md`) and carry on.
 

@@ -41,7 +41,8 @@ Show the user:
 3. coverage: Must `FR-n` covered, and the Should and Could ones left out, if any, saying that they will go to the backlog when the plan is approved;
 4. **all accepted conflicts** recorded in the phase documents, with the IDs involved;
 5. **all open items** the phases left behind, and how the plan handles them (a task that depends on an open item will start out blocked);
-6. the gates that will be used (build, lint, tests).
+6. the confidence each loop phase ended with (from `STATE.md`), pointing out the ones below High: the plan was built on them;
+7. the gates that will be used (build, lint, tests).
 
 Ask, in the standard format: approve, adjust the plan, or reopen a phase. Adjustments go back to the planner and the presentation repeats. Reopening follows `conflicts.md`.
 

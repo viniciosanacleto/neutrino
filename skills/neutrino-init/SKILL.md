@@ -74,7 +74,7 @@ If **Related backlog** has entries, ask in the same round which ones this intent
 
 ### 5. Record and move on
 
-1. Fill in `STATE.md` with the profile, the planned phases (with the NFR mode: Full or Reduced) and the skipped ones.
+1. Fill in `STATE.md` with the profile, the planned phases (with the NFR mode: Full or Reduced) and the skipped ones. The **Confidence** column starts as `-`; the loop phases fill it in.
 2. Record in `AUDIT.md` the choice of profile and phases (`Actor: User`), with the options presented and what was adjusted.
 3. For each backlog entry the user took up, set its `Status` to `Taken by NNN-slug` in `.neutrino/BACKLOG.md`, note it in **Related backlog** in `INIT.md` and record it in the audit.
 4. End the phase as described in "Ending a phase" in `core.md`. Commit: `docs(neutrino): start intent NNN-slug`, including `.neutrino/context/` and `.neutrino/BACKLOG.md` if they were created or updated.

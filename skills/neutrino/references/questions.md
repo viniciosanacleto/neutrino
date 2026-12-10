@@ -13,7 +13,7 @@ Name: `question-<phase>-<NN>.md`, in the phase folder, with `<phase>` equal to t
 
 Questions are numbered `Q1`, `Q2`... within each file. Template in `KIT/templates/question.md`.
 
-Questions asked outside the loop phases (profile confirmation, conflict resolution, plan approval, unblocking a task) do not create a round file: they are recorded only in `AUDIT.md`, with the options and the choice.
+Questions asked outside the rounds (profile confirmation, conflict resolution, the decision between another round and moving on, plan approval, the Construction gate, unblocking a task) do not create a round file: they are recorded only in `AUDIT.md`, with the options and the choice.
 
 ## Template for each question
 

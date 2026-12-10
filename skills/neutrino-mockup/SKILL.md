@@ -53,7 +53,7 @@ The cycle in `loop.md`, with screens in place of questions:
 4. The user approves or points out corrections, screen by screen. Specific questions from you follow `questions.md`.
 5. Check for conflicts: a correction request that contradicts an `FR-n` or a flow ("remove the password confirmation field", when FR-3 requires it) follows `conflicts.md` before being applied.
 6. Record the feedback in `REVIEW.md` (template in `../neutrino/templates/REVIEW.md`): per round, each screen with its status (Approved or Correction requested) and the feedback text. Record approvals and corrections in `AUDIT.md`.
-7. Show coverage and recommend. Every requested correction opens a new round.
+7. Show coverage and confidence, and recommend (`loop.md`). Every requested correction opens a new round.
 
 An approved screen only changes again if the user asks.
 
@@ -64,7 +64,16 @@ An approved screen only changes again if the user asks.
 - `FR-n` with an interface that no screen serves;
 - error states defined in the requirements that are not shown yet.
 
-Recommend moving on when all screens are approved and every requirement with an interface has a screen.
+Then show the confidence and the recommendation, as described in "Confidence" and "Keep pushing" in `loop.md`.
+
+**Confidence points:**
+
+- each `F-n` with an interface has its screens: 1 point per flow;
+- each `FR-n` with an interface is served by a screen: 1 point per requirement;
+- each state the requirements define (empty, validation error, loading, no permission) is shown: 1 point per state;
+- each screen is approved by the user: 1 point per screen.
+
+In this phase a new round is a new review of the screens. Suggest another one while a screen has a correction requested, is waiting for approval, or a flow, requirement or state has no screen; say which screens the round would change. Do not propose changes to an approved screen to keep the loop going. Recommend moving on when all screens are approved and every requirement with an interface has a screen.
 
 ## Ending
 

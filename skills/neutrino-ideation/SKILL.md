@@ -52,7 +52,19 @@ At the end of each round, assess and show:
 - is the out-of-scope list explicit?
 - how many open items?
 
-Recommend moving on when the main flows and the scope are defined. Detailed error cases do not hold Ideation back: they are a matter for Functional Requirements.
+Then show the confidence and the recommendation, as described in "Confidence" and "Keep pushing" in `loop.md`.
+
+**Confidence points:**
+
+- the problem is stated (pain, for whom, current workaround): 1 point;
+- the goal is stated, with how to know it worked: 1 point;
+- each actor has at least one flow: 1 point per actor;
+- each flow has a trigger, steps and an outcome: 3 points per flow;
+- each flow says what happens on its main alternative path, or the user said there is none: 1 point per flow;
+- the scope lists what is in: 1 point; what is out, with the reason for each item: 1 point;
+- each assumption was confirmed by the user or turned into a question: 1 point per assumption.
+
+Suggest another round while any of these is open or the last round brought a new actor or flow. Recommend moving on when the flows, their alternatives and the scope are defined and you have no question left that would change `IDEATION.md`. Detailed error cases do not hold Ideation back: they are a matter for Functional Requirements.
 
 ## Ending
 

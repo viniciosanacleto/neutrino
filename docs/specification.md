@@ -53,7 +53,7 @@ Example chain: `F-2` → `FR-5` → `M-3` → `T-4` → commit `feat(auth): ...`
 
 ### Intent state
 
-Each intent has a `STATE.md` with the current phase, the current round, the profile, the planned phases and the skipped ones. It is the first thing the agent reads when resuming. Every phase or round change updates this file before anything else.
+Each intent has a `STATE.md` with the current phase, the current round, the profile, the planned phases and the skipped ones, and the confidence of each loop phase. It is the first thing the agent reads when resuming. Every phase or round change updates this file before anything else.
 
 ## Phase map
 
@@ -84,10 +84,14 @@ Ideation, Functional Requirements, Non-Functional Requirements and Refined Mocku
 2. The agent generates a round (questions in the format of the "Question format" section, or screens in the case of the Mockup).
 3. The user answers.
 4. The agent checks whether the answers conflict with earlier decisions (see "Conflicts between decisions"), then consolidates the answers into the phase document **at the end of every round** and records the decisions in the audit.
-5. The agent shows a coverage summary (for example: "F-1 to F-3 covered; F-4 has no error cases") and a recommendation: another round or move on.
+5. The agent shows a coverage summary (for example: "F-1 to F-3 covered; F-4 has no error cases"), a confidence level with what is still open, and a recommendation: another round or move on.
 6. The user decides: another round, move on to the next phase, or end the phase in the middle of a round. The decision is always theirs.
 
 Rounds evolve from the most common cases to the edge cases: main flow, then alternatives, then errors and exceptions, then limits and concurrency. Questions left unanswered when the user ends the phase go into the document as **Open items**.
+
+**Confidence.** At the end of every round the agent says how much of what the phase should cover is covered: `Confidence: 70% (Medium) — 14 of 20 points covered`, followed by the list of what is still open. Each loop phase defines its confidence points (for example, in Functional Requirements: each flow has a requirement, each requirement has acceptance criteria and error cases, each focus category was discussed for each flow). A point is covered when the document answers it with a decision of the user; each open item and each accepted conflict counts as a point not covered; points that do not apply are left out. The percentage is covered points over applicable points, and the level is Low below 50%, Medium from 50% to 79% and High from 80% up. The value is kept in the phase's row in `STATE.md`, goes to the audit when the phase ends, and is shown again with the plan in Pre-Construction. It measures the coverage of the questions, not the quality of the decisions.
+
+**Keep pushing.** While the agent can see questions that would still change the phase document (a point not covered, an open item, a step of the progression not reached, new points opened by the last answers), it suggests another round and says what that round would cover. It recommends moving on only when nothing relevant is left to ask. It suggests once per round, stays within the focus of the phase and never repeats a question already answered; if the user chooses to move on, the phase ends with the confidence it has.
 
 ### Conflicts between decisions
 
@@ -381,7 +385,7 @@ Folders for skipped phases are not created.
 | `BACKLOG.md` | What was decided to leave out, with the reason, shared across intents and consulted when a new one starts. |
 | `out-audit/out-audit-<YYYY-MM-DD>.md` | Changes made outside an intent, one file per day, append-only. |
 | `intents/NNN-slug/` | One folder per intent, numbered in sequence with three digits. |
-| `STATE.md` | Current phase and round, profile, planned and skipped phases, overall status of the intent. |
+| `STATE.md` | Current phase and round, profile, planned and skipped phases, confidence of each loop phase, overall status of the intent. |
 | `AUDIT.md` | All of the intent's audit entries. |
 | `SUMMARY.md` | Final summary generated at Closing, with the coverage matrix. |
 | `init/INIT.md` | The user's original input, unedited, plus the summary of the idea and of the affected code. |
