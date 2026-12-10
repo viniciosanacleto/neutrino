@@ -47,6 +47,7 @@ Each artifact gets a prefixed ID, unique within the intent. The IDs reference ea
 | `M-n` | Mockup screen | Refined Mockup |
 | `T-n` | Construction task | Pre-Construction |
 | `Qn` | Question in a round | Loop phases |
+| `B-NNN-n` | Backlog entry (unique in the project: `NNN` is the intent that created it) | Any phase that leaves something out |
 
 Example chain: `F-2` → `FR-5` → `M-3` → `T-4` → commit `feat(auth): ...` with `Refs: T-4, FR-5` → test that cites `FR-5`.
 
@@ -127,8 +128,8 @@ Turns the user's idea into a registered intent, with a defined profile and phase
   1. Asks the user where the intent will be built, a new worktree (suggested) or a common branch, and creates the branch `neutrino/NNN-slug` in that workspace (see [Workspaces](#workspaces)).
   2. Creates the intent folder and saves to `INIT.md` the user's original input, unedited, and the references cited.
   3. If the project has code and `.neutrino/context/` does not exist, invokes the code analysis agent to create it. If it already exists, updates it incrementally from the git diff since the last commit recorded in the context.
-  4. Summarizes in `INIT.md` the idea and the parts of the code it should touch.
-  5. Classifies the profile, proposes the phases and asks the user for confirmation.
+  4. Summarizes in `INIT.md` the idea and the parts of the code it should touch, and lists the open entries of `.neutrino/BACKLOG.md` related to the idea.
+  5. Classifies the profile, proposes the phases and asks the user for confirmation, including which related backlog entries the intent takes up.
   6. Creates `STATE.md`.
 - **Output:** `INIT.md`, `STATE.md` and the updated project context.
 
@@ -207,9 +208,10 @@ Confirms that the intent delivered what it promised and leaves the project ready
   1. Builds the coverage matrix `FR-n` → `T-n` → test and points out gaps.
   2. Runs the full suite one last time.
   3. Updates `.neutrino/context/` with what changed (stack, conventions, new modules) and records the last commit.
-  4. Generates `SUMMARY.md`.
-  5. Offers to open the pull request, if the harness has access to the remote repository. The PR goes from the intent branch to the base branch recorded in `STATE.md`.
-  6. In worktree mode, asks the user whether to remove the worktree. The branch is kept.
+  4. Adds to the backlog the blocked tasks the user gave up on, the gaps accepted as pending and the open items left behind.
+  5. Generates `SUMMARY.md`.
+  6. Offers to open the pull request, if the harness has access to the remote repository. The PR goes from the intent branch to the base branch recorded in `STATE.md`.
+  7. In worktree mode, asks the user whether to remove the worktree. The branch is kept.
 - **Output:** `SUMMARY.md` with what was delivered, the coverage matrix, the main decisions and what is pending or blocked. `STATE.md` moves to Done.
 
 ## Question format
@@ -255,7 +257,7 @@ The door type is **informational only**: it helps the user calibrate how much at
 
 Every decision made during the intent becomes an entry in the intent's `AUDIT.md`. The file is append-only: entries are never edited or deleted, and a correction becomes a new entry.
 
-**What creates an entry:** each answered question, the choice of profile and phases, the approval of screens and of the plan, each phase advance or reopening, each conflict between decisions that was detected and what the user chose to do, each blocked task and each decision the agent made on its own during Construction.
+**What creates an entry:** each answered question, the choice of profile and phases, the approval of screens and of the plan, each phase advance or reopening, each conflict between decisions that was detected and what the user chose to do, each blocked task, each backlog entry added or changed and each decision the agent made on its own during Construction.
 
 **Format:** entries separated by a `---` line with a blank line before and after.
 
@@ -296,6 +298,36 @@ The agent does not commit these files; they stay in the working tree for the use
 
 In Claude Code this is enforced by a hook: it takes a fingerprint of the working tree when the user sends a prompt and compares it when the agent is about to stop; if the tree changed, the agent is sent back once to write the entry. In harnesses without hooks, the same rule is in the `AGENTS.md` block.
 
+## Future backlog
+
+What the user decides to leave out is kept in `.neutrino/BACKLOG.md`, one file for the whole project, so that future intents can consult it. An entry records that something was considered and left for later, and why; it is not a requirement, and when it is taken up it goes through the phases like any other idea.
+
+```markdown
+### B-003-1 [Short title]
+
+- **Status**: [Open | Taken by NNN-slug | Discarded]
+- **Type**: [Out of scope | Requirement left out | Abandoned task | Open item]
+- **Origin**: [NNN-slug, phase, IDs involved (F-2, FR-7, T-5, Q3)]
+- **Added at**: [YYYY-MM-DD]
+- **Description**: [What was left out]
+- **Reason**: [Why it was left out]
+```
+
+**What creates an entry:** only what the user decided or accepted to leave out.
+
+| Moment | What goes in |
+| --- | --- |
+| End of Ideation | Each item out of scope. |
+| End of any loop phase | What the user explicitly left for later in an answer. |
+| Plan approval | Each Should or Could `FR-n` that no task covers. |
+| Closing | Blocked tasks the user gave up on, gaps accepted as pending and open items left behind. |
+
+**IDs:** `B-NNN-n`, with the number of the intent that added the entry and a sequence within it. Intents built in parallel, on different branches, never create the same ID. Entries are grouped under one heading per intent.
+
+**Consulting:** during Initiation the agent reads the backlog, lists in `INIT.md` the open entries related to the idea and asks the user which ones the intent takes up. Those change to `Taken by NNN-slug` and become input for Ideation; if the intent does not deliver them, Closing sets them back to `Open`.
+
+Entries are never deleted: the status changes to `Taken by NNN-slug` or `Discarded`. Every addition and status change is recorded in the intent's audit. The rules the skills follow are in `skills/neutrino/references/backlog.md`.
+
 ## Folder structure
 
 ```text
@@ -304,6 +336,7 @@ In Claude Code this is enforced by a hook: it takes a fingerprint of the working
 │   ├── CODEBASE.md
 │   ├── STACK.md
 │   └── CONVENTIONS.md
+├── BACKLOG.md
 ├── out-audit/
 │   └── out-audit-2026-11-12.md
 ├── worktrees/
@@ -345,6 +378,7 @@ Folders for skipped phases are not created.
 | `context/CODEBASE.md` | Code map: modules, responsibilities, entry points and the last analyzed commit. |
 | `context/STACK.md` | Languages, frameworks, database, infrastructure and test tooling in use. |
 | `context/CONVENTIONS.md` | Code patterns, naming, folder and test organization. |
+| `BACKLOG.md` | What was decided to leave out, with the reason, shared across intents and consulted when a new one starts. |
 | `out-audit/out-audit-<YYYY-MM-DD>.md` | Changes made outside an intent, one file per day, append-only. |
 | `intents/NNN-slug/` | One folder per intent, numbered in sequence with three digits. |
 | `STATE.md` | Current phase and round, profile, planned and skipped phases, overall status of the intent. |
@@ -390,7 +424,7 @@ The rule for dividing: **what talks to the user is a skill**, run in the main co
 neutrino/
 ├── skills/            # one SKILL.md per skill, with references
 ├── agents/            # one .md per agent role (prompt + inputs + outputs)
-├── templates/         # question, audit entry, STATE, FR, NFR, task, PROGRESS
+├── templates/         # question, audit entry, STATE, FR, NFR, task, PROGRESS, BACKLOG
 └── adapters/
     ├── claude-code/   # subagents, commands, out-audit hook and installation
     └── generic/       # AGENTS.md and instructions for harnesses without native support

@@ -68,7 +68,7 @@ Recommend moving on when all screens are approved and every requirement with an 
 
 ## Ending
 
-When the user decides to move on, follow "Ending a phase" in `core.md`. Unapproved screens are marked as pending in `REVIEW.md` and become open items. Commit: `docs(neutrino): add mockups for intent NNN-slug`.
+When the user decides to move on, follow "Ending a phase" in `core.md`. What the user explicitly left for later during the rounds goes to `.neutrino/BACKLOG.md` (`../neutrino/references/backlog.md`). Unapproved screens are marked as pending in `REVIEW.md` and become open items. Commit: `docs(neutrino): add mockups for intent NNN-slug`.
 
 ## Reopening
 

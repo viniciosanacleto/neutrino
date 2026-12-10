@@ -9,6 +9,7 @@ Every Neutrino skill reads this file before acting. It gathers what applies to a
 - **Everything is resumable.** State lives in `.neutrino/` and in git, never in the conversation's memory. Another agent, in another harness, must be able to continue with only what is on disk.
 - **Everything is traceable.** Every decision goes to `AUDIT.md`, and every requirement has an ID that links flow, requirement, screen, task, commit and test.
 - **Never invent a requirement.** If information is missing, ask. During Construction, block the task and consult the user.
+- **What is left out is kept.** A feature cut from the scope, a requirement that did not enter the plan or a task the user gave up on goes to `.neutrino/BACKLOG.md`, with the reason, for future intents to consult (`backlog.md`).
 
 ## Where the kit files are
 
@@ -16,7 +17,7 @@ Every Neutrino skill reads this file before acting. It gathers what applies to a
 
 | Path | Content |
 | --- | --- |
-| `KIT/references/` | Shared rules (this file, `loop.md`, `questions.md`, `conflicts.md`, `audit.md`, `commits.md`, `worktrees.md`) and `out-audit.md`, for changes made outside an intent. |
+| `KIT/references/` | Shared rules (this file, `loop.md`, `questions.md`, `conflicts.md`, `audit.md`, `commits.md`, `worktrees.md`, `backlog.md`) and `out-audit.md`, for changes made outside an intent. |
 | `KIT/templates/` | Document templates. Copy the structure; do not rename fields. |
 | `KIT/agents/` | The prompt for each agent role (`codebase-analyzer`, `planner`, `task-builder`, `reviewer`). |
 
@@ -28,6 +29,7 @@ Every Neutrino skill reads this file before acting. It gathers what applies to a
 │   ├── CODEBASE.md
 │   ├── STACK.md
 │   └── CONVENTIONS.md
+├── BACKLOG.md               # what was decided to leave out, shared across intents (see backlog.md)
 ├── out-audit/               # changes made outside an intent, one file per day (see out-audit.md)
 │   └── out-audit-YYYY-MM-DD.md
 ├── worktrees/               # one checkout per intent in worktree mode; ignored by git (see worktrees.md)
@@ -74,8 +76,9 @@ Initiation, Pre-Construction, Construction and Closing are mandatory. The others
 | `M-n` | Mockup screen | Refined Mockup |
 | `T-n` | Construction task | Pre-Construction |
 | `Qn` | Question in a round | Loop phases |
+| `B-NNN-n` | Backlog entry | Any phase that leaves something out |
 
-IDs are unique within the intent and are never reused: a removed item leaves a gap in the numbering. Each artifact cites the IDs it derives from (`FR-5` cites `F-2`; `T-4` cites `FR-5` and `M-3`; the commit cites `T-4, FR-5`; the test cites `FR-5`).
+IDs are unique within the intent and are never reused: a removed item leaves a gap in the numbering. The exception is `B-NNN-n`, which is unique in the whole project because it carries the number of the intent that created it (`backlog.md`). Each artifact cites the IDs it derives from (`FR-5` cites `F-2`; `T-4` cites `FR-5` and `M-3`; the commit cites `T-4, FR-5`; the test cites `FR-5`).
 
 ## STATE.md
 
@@ -88,10 +91,11 @@ When resuming, check the state against the disk (does the current round file exi
 When the user decides to move on, do this in order:
 
 1. Confirm that the phase document is consolidated, with the **Open items** listed.
-2. Record the advance in `AUDIT.md` (see `audit.md`).
-3. Update `STATE.md`: phase done, next planned phase as current, round `-`.
-4. Commit the documentation: `docs(neutrino): <what the phase produced>` (see `commits.md`).
-5. Tell the user, in one or two sentences, what the phase produced and which one is next. Load the next phase's skill (through the harness's skill mechanism or by reading its `SKILL.md`) and carry on.
+2. Add to `.neutrino/BACKLOG.md` what the phase decided to leave out, if anything (see `backlog.md`).
+3. Record the advance in `AUDIT.md` (see `audit.md`).
+4. Update `STATE.md`: phase done, next planned phase as current, round `-`.
+5. Commit the documentation: `docs(neutrino): <what the phase produced>` (see `commits.md`), including `.neutrino/BACKLOG.md` if it changed.
+6. Tell the user, in one or two sentences, what the phase produced, which backlog entries were added and which phase is next. Load the next phase's skill (through the harness's skill mechanism or by reading its `SKILL.md`) and carry on.
 
 ## Git
 

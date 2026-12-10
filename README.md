@@ -16,7 +16,7 @@ Each piece of work is an **intent**, stored in `.neutrino/intents/NNN-slug/`. An
 
 | # | Phase | What it produces |
 | --- | --- | --- |
-| 1 | Initiation | The registered intent, its profile and the phases that will run |
+| 1 | Initiation | The registered intent, its profile, the phases that will run and the backlog entries it takes up |
 | 2 | Ideation | Problem, goal, actors and usage flows (`F-n`) |
 | 3 | Functional Requirements | Testable requirements (`FR-n`) with acceptance criteria |
 | 4 | Non-Functional Requirements | Technical decisions (`NFR-n`) and the build, lint and test commands |
@@ -231,6 +231,27 @@ What to know about worktrees:
 - The pull request is opened from the intent branch itself; no other branch is created. At Closing the agent asks whether to remove the worktree. Removing it deletes only the directory: the branch and the commits stay.
 - To remove one by hand: `git worktree remove .neutrino/worktrees/NNN-slug`.
 
+### Future backlog
+
+What you decide to leave out is not lost. The agent records it in `.neutrino/BACKLOG.md`, one file for the whole project, with the reason:
+
+- the items you put **out of scope** during Ideation, and anything you leave "for later" in an answer;
+- the **Should** and **Could** requirements that did not enter the plan;
+- the **blocked tasks** you gave up on and the **open items** left at Closing.
+
+```markdown
+### B-001-2 Sign in with Apple
+
+- **Status**: Open
+- **Type**: Out of scope
+- **Origin**: 001-social-login, Ideation, F-2
+- **Added at**: 2026-12-10
+- **Description**: Let users sign in with their Apple account, next to Google sign-in.
+- **Reason**: Needs a paid Apple developer account; to be decided after the first release.
+```
+
+When you start a new intent, the agent reads the backlog, shows the open entries related to your idea and asks which ones the intent takes up. Entries are never deleted: they change to `Taken by NNN-slug` or `Discarded`.
+
 ### Changes outside Neutrino
 
 You can still ask the agent for a change without starting an intent. When Neutrino is installed and the current branch is not an intent branch (`neutrino/NNN-slug`), the agent ends the turn by:
@@ -257,6 +278,7 @@ In Claude Code this is enforced by a hook that compares the working tree at the 
 │   ├── CODEBASE.md
 │   ├── STACK.md
 │   └── CONVENTIONS.md
+├── BACKLOG.md                # what was decided to leave out, kept for future intents
 ├── out-audit/                # changes made outside an intent, one file per day
 │   └── out-audit-2026-11-12.md
 ├── worktrees/                # one checkout per intent built in a worktree; ignored by git

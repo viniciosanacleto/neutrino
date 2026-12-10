@@ -10,6 +10,7 @@ Every decision made during the intent becomes an entry in the intent's `AUDIT.md
 - each phase advance, early ending or reopening;
 - each conflict between decisions that was detected and what the user chose to do;
 - each blocked task and each unblocking;
+- each entry added to `.neutrino/BACKLOG.md` and each change of its status (`backlog.md`);
 - each decision the agent made on its own during Construction (for example: choosing between two equivalent implementations, naming a new module, discarding an inconsistent working tree).
 
 ## Format

@@ -93,7 +93,7 @@ When there is no eligible task left and there are blocked ones, commit `docs(neu
 
 - missing information: record it in the audit, update the corresponding phase document and the task file, set the task back to Pending and continue;
 - conflict or requirement change: follow `conflicts.md`, including the reopening procedure;
-- the user gives up on the task: keep it Blocked, with the reason updated; it will show up as pending at Closing.
+- the user gives up on the task: keep it Blocked, with the reason updated; it will show up as pending at Closing, which adds it to the backlog.
 
 ## Parallelism
 

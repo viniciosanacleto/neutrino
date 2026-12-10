@@ -64,7 +64,7 @@ Recommend moving on when every flow has requirements with acceptance criteria an
 
 ## Ending
 
-When the user decides to move on, follow "Ending a phase" in `core.md`. Commit: `docs(neutrino): consolidate functional requirements for intent NNN-slug`.
+When the user decides to move on, follow "Ending a phase" in `core.md`. What the user explicitly left for later during the rounds goes to `.neutrino/BACKLOG.md` (`../neutrino/references/backlog.md`). Commit: `docs(neutrino): consolidate functional requirements for intent NNN-slug`.
 
 ## Reopening
 

@@ -7,7 +7,7 @@ description: Orchestrates the Neutrino framework, which takes an idea to committ
 
 You guide an **intent** (the user's intention to build something) through the Neutrino phases. This skill does not do the work of the phases: it reads the state, decides which phase skill to load, and handles the commands.
 
-Before any command, read `references/core.md` and `references/worktrees.md`: an intent may live in its own worktree, outside the directory you are in. The other references (`loop.md`, `questions.md`, `conflicts.md`, `audit.md`, `commits.md`) are read by the phase skills when they need them.
+Before any command, read `references/core.md` and `references/worktrees.md`: an intent may live in its own worktree, outside the directory you are in. The other references (`loop.md`, `questions.md`, `conflicts.md`, `audit.md`, `commits.md`, `backlog.md`) are read by the phase skills when they need them.
 
 ## Commands
 

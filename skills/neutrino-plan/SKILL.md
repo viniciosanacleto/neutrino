@@ -7,7 +7,7 @@ description: Neutrino phase 6 (Pre-Construction). Invokes the planner to break t
 
 Turns all of the intent's documentation into a task plan ordered by dependency. Single-pass, mandatory phase. The plan only becomes code after the user approves it.
 
-Read first, in `../neutrino/references/`: `core.md`, `questions.md`, `conflicts.md`, `audit.md`, `commits.md`.
+Read first, in `../neutrino/references/`: `core.md`, `questions.md`, `conflicts.md`, `audit.md`, `commits.md`, `backlog.md`.
 
 ## Steps
 
@@ -38,7 +38,7 @@ Show the user:
 
 1. the task list, by wave: `T-n Summary`, requirements covered and dependencies;
 2. the dependency graph (or the path of `DEPEND.md`);
-3. coverage: Must `FR-n` covered, and the Should and Could ones left out, if any;
+3. coverage: Must `FR-n` covered, and the Should and Could ones left out, if any, saying that they will go to the backlog when the plan is approved;
 4. **all accepted conflicts** recorded in the phase documents, with the IDs involved;
 5. **all open items** the phases left behind, and how the plan handles them (a task that depends on an open item will start out blocked);
 6. the gates that will be used (build, lint, tests).
@@ -48,8 +48,9 @@ Ask, in the standard format: approve, adjust the plan, or reopen a phase. Adjust
 ### 4. Record and move on
 
 1. Record the plan approval in `AUDIT.md` (`Actor: User`, `Artifact: plan/DEPEND.md`).
-2. End the phase as described in "Ending a phase" in `core.md`. Commit: `docs(neutrino): add task plan for intent NNN-slug`.
-3. Tell the user that Construction opens with a gate, which states how many tasks will be built and asks for confirmation to start, and that after it Construction runs without intervention unless something blocks. Load `neutrino-build`.
+2. Add to `.neutrino/BACKLOG.md` each Should or Could `FR-n` that no task covers (`backlog.md`, type Requirement left out).
+3. End the phase as described in "Ending a phase" in `core.md`. Commit: `docs(neutrino): add task plan for intent NNN-slug`.
+4. Tell the user that Construction opens with a gate, which states how many tasks will be built and asks for confirmation to start, and that after it Construction runs without intervention unless something blocks. Load `neutrino-build`.
 
 ## Output
 
