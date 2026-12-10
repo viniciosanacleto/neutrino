@@ -110,7 +110,7 @@ No step depends on a harness-exclusive feature. Use the feature when it exists a
 | --- | --- | --- |
 | Native multiple-choice questions | Rounds of up to 3 questions (in Claude Code, `AskUserQuestion`) | Questions as text in the conversation, same format |
 | Subagents | The role runs in an isolated context (in Claude Code, `neutrino-<role>`) | Read `KIT/agents/<role>.md` and perform the role yourself |
-| Isolated workspaces | Tasks in the same wave run in parallel | Sequential execution |
+| Isolated workspaces | The Construction gate offers to run the tasks of each wave in parallel | Sequential execution, and the gate does not offer the parallel mode |
 | Switching the session's working directory | The session moves into the intent's worktree (in Claude Code, `EnterWorktree` with `path`) | Absolute paths under the worktree and `git -C <worktree>` |
 | Remote repository access | Closing opens the PR | Closing shows the PR text for the user to paste |
 | Hooks | A hook reminds you to record changes made outside an intent | Follow `out-audit.md` yourself after such a change |

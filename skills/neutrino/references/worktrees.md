@@ -139,4 +139,4 @@ If the user declines, tell them the path and the command to remove it later.
 
 ## Task workspaces during Construction
 
-The isolated workspaces used for parallel tasks (`neutrino-build`, "Parallelism") are a different thing: they are temporary, one per task, created from the intent branch's current commit and discarded after the task is integrated. They exist in both workspace modes and never replace the intent's worktree.
+The isolated workspaces used for parallel tasks (`neutrino-build`, "Parallelism"), when the user chooses the parallel mode at the Construction gate, are a different thing: they are temporary, one per task, created from the intent branch's current commit and discarded after the task is integrated. They exist in both workspace modes and never replace the intent's worktree.

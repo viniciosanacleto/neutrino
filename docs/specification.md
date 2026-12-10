@@ -187,7 +187,7 @@ Turns all the documentation into a task plan ordered by dependency.
 Implements the tasks, one by one, in topological order. After the user confirms the gate, it runs without user intervention unless something blocks.
 
 - **Branch:** one per intent, `neutrino/NNN-slug`, checked out in the intent's workspace (a worktree or the project directory). Every command of the phase runs there.
-- **Construction gate:** before the first task, the agent tells the user how many tasks will be built, in how many waves and how many start out blocked, and asks for confirmation to start. The answer goes to the audit and to the `Execution` section of `PROGRESS.md`, so the gate is asked once per plan. If the user answers "not now", the intent stays at the gate and `resume` comes back to it.
+- **Construction gate:** before the first task, the agent tells the user how many tasks will be built, in how many waves and how many start out blocked, and asks for confirmation to start. When parallel execution is possible (see Parallelism), the same question asks whether to build in parallel or sequentially. The answer goes to the audit and to the `Execution` section of `PROGRESS.md` (gate and mode), so the gate is asked once per plan. If the user answers "not now", the intent stays at the gate and `resume` comes back to it.
 - **Cycle of each task:**
   1. Marks the task as In progress in `PROGRESS.md`.
   2. Implements the code.
@@ -196,7 +196,7 @@ Implements the tasks, one by one, in topological order. After the user confirms 
   5. The reviewer agent checks the result against the task's acceptance criteria.
   6. Marks the task as Done in `PROGRESS.md` and makes a commit following Conventional Commits (code, tests and `PROGRESS.md` in the same commit).
 - **Blocking:** if the gates fail three times in a row, or if the task depends on something ambiguous in the documents, the agent marks the task as Blocked with the reason, carries on with the tasks that do not depend on it and asks the user when there is nothing left to do. It never invents a requirement.
-- **Parallelism:** optional. When the harness supports subagents with isolated workspaces, the tasks in the same wave can run in parallel. Without that support, execution is sequential.
+- **Parallelism:** chosen by the user at the Construction gate. It is offered when the harness supports subagents with isolated workspaces and at least one wave of `DEPEND.md` has more than one task. In parallel mode the tasks of a wave are implemented at the same time, each in its own temporary workspace, and integrated one at a time in `T-n` order, with gates, review and one commit per task. Without that support, or when the user prefers, execution is sequential.
 - **Resuming:** reads `STATE.md` and `PROGRESS.md`. A task In progress with no commit has its working tree inspected: the agent continues the work if it is consistent, or discards it and restarts the task.
 
 ### 8. Closing
@@ -357,8 +357,8 @@ Folders for skipped phases are not created.
 | `question-<phase>-NN.md` | Question round files, inside the phase folder. |
 | `refined-mockups/` | `M-n` screens in HTML and CSS, the navigation `index.html` and `REVIEW.md` with the feedback from each round. |
 | `plan/tasks/` | One file per `T-n` task. |
-| `plan/DEPEND.md` | Mermaid dependency graph and the waves of parallel tasks. |
-| `plan/PROGRESS.md` | The gates, whether the Construction gate was confirmed, the status of each task (Pending, In progress, Done, Blocked), what is in progress now and the reason for each block. |
+| `plan/DEPEND.md` | Mermaid dependency graph and the waves of tasks that can run in parallel. |
+| `plan/PROGRESS.md` | The gates, whether the Construction gate was confirmed and the execution mode (sequential or parallel), the status of each task (Pending, In progress, Done, Blocked), what is in progress now and the reason for each block. |
 
 ## Skill and agent architecture
 
@@ -404,7 +404,7 @@ The skills use the `SKILL.md` format (frontmatter with `name` and `description`,
 | --- | --- | --- |
 | Native multiple-choice questions | Used for rounds of up to 3 questions | Questions as text in the chat, same format |
 | Subagents | Agent roles run in an isolated context | The skill performs the role in the main conversation, reading the same prompt |
-| Isolated workspaces | Tasks in a wave run in parallel | Sequential execution |
+| Isolated workspaces | The Construction gate offers to run the tasks of a wave in parallel | Sequential execution |
 | Switching the session's working directory | The session moves into the intent's worktree | Absolute paths under the worktree and `git -C` |
 | Commands (slash commands) | `/neutrino new`, `/neutrino resume` | The user asks by the skill's name |
 | Remote repository access | Closing opens the PR | Closing shows the PR text for the user to paste |

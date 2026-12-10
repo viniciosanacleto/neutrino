@@ -103,7 +103,7 @@ Without native harness features, Neutrino still works through fallbacks:
 | --- | --- | --- |
 | Multiple-choice questions | Used for rounds of up to 3 questions | Questions as text, in the same format |
 | Subagents | Each role runs in an isolated context | The main agent performs the role |
-| Isolated workspaces | Tasks in the same wave run in parallel | Sequential execution |
+| Isolated workspaces | You can choose to build the tasks of each wave in parallel | Sequential execution |
 | Switching the working directory | The session moves into the intent's worktree | The agent uses absolute paths under the worktree |
 | Commands | `/neutrino new` | You ask for "neutrino new ..." |
 | Remote repository access | Closing opens the PR | Closing shows the PR text |
@@ -198,7 +198,7 @@ In harnesses without commands, ask in plain text: "neutrino resume".
 
 ### During Construction
 
-Construction opens with a **gate**: the agent tells you how many tasks the plan has, in how many waves, and asks for confirmation to start. You can answer "not now" and come back later with `/neutrino resume`.
+Construction opens with a **gate**: the agent tells you how many tasks the plan has, in how many waves, and asks for confirmation to start. When the harness supports isolated workspaces and some wave has more than one task, the same question offers two ways to start: **in parallel**, wave by wave, following the dependency graph in `plan/DEPEND.md`, or **sequentially**, one task at a time. Either way the result is one commit per task with the gates passing. You can answer "not now" and come back later with `/neutrino resume`.
 
 After the gate, Construction runs without intervention. For each task, the agent implements it, writes the tests (unit tests for backend, e2e for frontend), runs build, lint and the whole suite, goes through a review against the acceptance criteria, and makes a commit:
 

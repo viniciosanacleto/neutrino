@@ -11,10 +11,11 @@
 ## Execution
 
 - **Construction gate**: [Pending | Confirmed at YYYY-MM-DD HH:mm:ss]
+- **Mode**: [- | Sequential | Parallel]
 
 ## In progress now
 
-[T-n Summary | -]
+[T-n Summary | -] <!-- in parallel mode, one line per task of the batch -->
 
 ## Tasks
 
