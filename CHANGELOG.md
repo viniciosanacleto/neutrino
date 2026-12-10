@@ -8,6 +8,23 @@ Versions follow the `<major>.<minor>.<fix>` format:
 - **minor**: new features that keep compatibility (new skills, agents, phases or options).
 - **fix**: corrections that do not change behavior on purpose (bugs, typos, documentation).
 
+## [1.3.0] - 2026-12-10
+
+### Added
+
+- Construction gate: after the plan is approved, Construction opens with a gate that states how many tasks will be built, in how many waves and how many start out blocked, and asks for confirmation to start. Answering "not now" keeps the intent at the gate, and `resume` comes back to it. ([#3](https://github.com/viniciosanacleto/neutrino/issues/3))
+- Parallel construction by choice: when the harness supports isolated workspaces and some wave of `plan/DEPEND.md` has more than one task, the gate asks whether to build the tasks of each wave in parallel or sequentially. ([#2](https://github.com/viniciosanacleto/neutrino/issues/2))
+- `PROGRESS.md` has a new `Execution` section, with the `Construction gate` and `Mode` fields. Intents planned before it keep working: one with tasks already started is treated as confirmed and sequential.
+- Future backlog: what the user decides to leave out is recorded in `.neutrino/BACKLOG.md`, shared across intents, with `B-NNN-n` IDs: items out of scope in Ideation, things left for later in an answer, Should and Could requirements that did not enter the plan, blocked tasks the user gave up on and open items left at Closing. Initiation reads it and asks which related entries the new intent takes up. Rules in `skills/neutrino/references/backlog.md`, template in `templates/BACKLOG.md`. ([#4](https://github.com/viniciosanacleto/neutrino/issues/4))
+- `INIT.md` has a `Related backlog` section and `SUMMARY.md` a `Backlog` section.
+- Confidence level: at the end of every round of a loop phase the agent shows a percentage and a level (Low, Medium or High), computed from the confidence points each phase defines, with the list of what is still open. The value is kept per phase in a new `Confidence` column of `STATE.md`, goes to the audit when the phase ends and is shown with the plan. ([#5](https://github.com/viniciosanacleto/neutrino/issues/5))
+
+### Changed
+
+- Loop phases keep suggesting rounds: while the agent sees questions that would still change the phase document, it suggests another round and says what it would cover, and it recommends moving on only when nothing relevant is left to ask. The decision is still the user's. ([#5](https://github.com/viniciosanacleto/neutrino/issues/5))
+- Parallel execution of tasks no longer starts on the agent's initiative: it runs only when the user chooses it at the Construction gate.
+- Closing has a new step, before the summary, that adds what the intent left behind to the backlog.
+
 ## [1.2.0] - 2026-11-13
 
 ### Added
@@ -44,6 +61,7 @@ First release.
 - Installers for Claude Code (per project or `--global`) and for harnesses that read an `AGENTS.md`.
 - README with installation and usage instructions for new (greenfield) and existing (brownfield) projects.
 
-[1.2.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.1.0...HEAD
+[1.3.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/viniciosanacleto/neutrino/releases/tag/v1.0.0
