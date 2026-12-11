@@ -37,7 +37,7 @@ docs(neutrino): consolidate functional requirements for intent 003-social-login
 Refs: FR-1, FR-2, FR-3
 ```
 
-Moments that produce a documentation commit: the end of each phase, plan approval, corrections coming from a reopening, a task block when there is nothing left to build, and Closing.
+Moments that produce a documentation commit: the end of each phase, plan approval, a Construction gate the user answered with "not now", corrections coming from a reopening, a task block when there is nothing left to build, and Closing.
 
 ## Cautions
 

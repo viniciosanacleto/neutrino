@@ -7,7 +7,7 @@ description: Orchestrates the Neutrino framework, which takes an idea to committ
 
 You guide an **intent** (the user's intention to build something) through the Neutrino phases. This skill does not do the work of the phases: it reads the state, decides which phase skill to load, and handles the commands.
 
-Before any command, read `references/core.md` and `references/worktrees.md`: an intent may live in its own worktree, outside the directory you are in. The other references (`loop.md`, `questions.md`, `conflicts.md`, `audit.md`, `commits.md`) are read by the phase skills when they need them.
+Before any command, read `references/core.md` and `references/worktrees.md`: an intent may live in its own worktree, outside the directory you are in. The other references (`loop.md`, `questions.md`, `conflicts.md`, `audit.md`, `commits.md`, `backlog.md`) are read by the phase skills when they need them.
 
 ## Commands
 
@@ -26,16 +26,16 @@ Resumes an intent.
 1. List the intents as described in "Finding the intents" in `worktrees.md` (the worktrees on `neutrino/*` branches plus `.neutrino/intents/` of the current checkout) and read the `STATE.md` of each one that is not Done.
 2. Only one in progress: resume it. More than one and no argument: show the list, with the workspace of each, and ask which.
 3. Go to the intent's workspace, following "Resuming" in `worktrees.md`: switch into its worktree (recreating it if it no longer exists) or, in branch mode, check that the current branch is the intent's and ask before switching.
-4. Say in two or three lines where the intent stopped (phase, round, next step from `STATE.md`).
+4. Say in two or three lines where the intent stopped (phase, round, confidence of a loop phase, next step from `STATE.md`).
 5. If `STATE.md` records a reopening in progress, resume the reopening procedure in `references/conflicts.md`. Otherwise, load the current phase's skill (table in `core.md`); each skill knows how to resume midway.
 
 ### `status [NNN-slug]`
 
 Read-only. Find the intents as in `resume` (step 1), reading the files of each one from its own workspace without switching into it. Show, for the requested intent or for all that are not done:
 
-- intent, profile, workspace (worktree path or branch), current phase and round;
+- intent, profile, workspace (worktree path or branch), current phase and round, and, in a loop phase, its confidence and what is still open;
 - phases done, planned and skipped;
-- if there is a plan: task count by status and the blocked ones with the reason (`plan/PROGRESS.md`);
+- if there is a plan: whether the Construction gate was confirmed and in which mode (sequential or parallel), task count by status and the blocked ones with the reason (`plan/PROGRESS.md`);
 - open items and accepted conflicts, if any;
 - the next step.
 

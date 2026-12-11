@@ -13,7 +13,7 @@ graph TD
 
 ## Waves
 
-Tasks in the same wave do not depend on each other and can run in parallel.
+Tasks in the same wave do not depend on each other and do not touch the same files. They run in parallel when the user chooses the parallel mode at the Construction gate.
 
 | Wave | Tasks |
 | --- | --- |

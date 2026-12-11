@@ -47,12 +47,13 @@ Each artifact gets a prefixed ID, unique within the intent. The IDs reference ea
 | `M-n` | Mockup screen | Refined Mockup |
 | `T-n` | Construction task | Pre-Construction |
 | `Qn` | Question in a round | Loop phases |
+| `B-NNN-n` | Backlog entry (unique in the project: `NNN` is the intent that created it) | Any phase that leaves something out |
 
 Example chain: `F-2` → `FR-5` → `M-3` → `T-4` → commit `feat(auth): ...` with `Refs: T-4, FR-5` → test that cites `FR-5`.
 
 ### Intent state
 
-Each intent has a `STATE.md` with the current phase, the current round, the profile, the planned phases and the skipped ones. It is the first thing the agent reads when resuming. Every phase or round change updates this file before anything else.
+Each intent has a `STATE.md` with the current phase, the current round, the profile, the planned phases and the skipped ones, and the confidence of each loop phase. It is the first thing the agent reads when resuming. Every phase or round change updates this file before anything else.
 
 ## Phase map
 
@@ -83,10 +84,14 @@ Ideation, Functional Requirements, Non-Functional Requirements and Refined Mocku
 2. The agent generates a round (questions in the format of the "Question format" section, or screens in the case of the Mockup).
 3. The user answers.
 4. The agent checks whether the answers conflict with earlier decisions (see "Conflicts between decisions"), then consolidates the answers into the phase document **at the end of every round** and records the decisions in the audit.
-5. The agent shows a coverage summary (for example: "F-1 to F-3 covered; F-4 has no error cases") and a recommendation: another round or move on.
+5. The agent shows a coverage summary (for example: "F-1 to F-3 covered; F-4 has no error cases"), a confidence level with what is still open, and a recommendation: another round or move on.
 6. The user decides: another round, move on to the next phase, or end the phase in the middle of a round. The decision is always theirs.
 
 Rounds evolve from the most common cases to the edge cases: main flow, then alternatives, then errors and exceptions, then limits and concurrency. Questions left unanswered when the user ends the phase go into the document as **Open items**.
+
+**Confidence.** At the end of every round the agent says how much of what the phase should cover is covered: `Confidence: 70% (Medium) — 14 of 20 points covered`, followed by the list of what is still open. Each loop phase defines its confidence points (for example, in Functional Requirements: each flow has a requirement, each requirement has acceptance criteria and error cases, each focus category was discussed for each flow). A point is covered when the document answers it with a decision of the user; each open item and each accepted conflict counts as a point not covered; points that do not apply are left out. The percentage is covered points over applicable points, and the level is Low below 50%, Medium from 50% to 79% and High from 80% up. The value is kept in the phase's row in `STATE.md`, goes to the audit when the phase ends, and is shown again with the plan in Pre-Construction. It measures the coverage of the questions, not the quality of the decisions.
+
+**Keep pushing.** While the agent can see questions that would still change the phase document (a point not covered, an open item, a step of the progression not reached, new points opened by the last answers), it suggests another round and says what that round would cover. It recommends moving on only when nothing relevant is left to ask. It suggests once per round, stays within the focus of the phase and never repeats a question already answered; if the user chooses to move on, the phase ends with the confidence it has.
 
 ### Conflicts between decisions
 
@@ -127,8 +132,8 @@ Turns the user's idea into a registered intent, with a defined profile and phase
   1. Asks the user where the intent will be built, a new worktree (suggested) or a common branch, and creates the branch `neutrino/NNN-slug` in that workspace (see [Workspaces](#workspaces)).
   2. Creates the intent folder and saves to `INIT.md` the user's original input, unedited, and the references cited.
   3. If the project has code and `.neutrino/context/` does not exist, invokes the code analysis agent to create it. If it already exists, updates it incrementally from the git diff since the last commit recorded in the context.
-  4. Summarizes in `INIT.md` the idea and the parts of the code it should touch.
-  5. Classifies the profile, proposes the phases and asks the user for confirmation.
+  4. Summarizes in `INIT.md` the idea and the parts of the code it should touch, and lists the open entries of `.neutrino/BACKLOG.md` related to the idea.
+  5. Classifies the profile, proposes the phases and asks the user for confirmation, including which related backlog entries the intent takes up.
   6. Creates `STATE.md`.
 - **Output:** `INIT.md`, `STATE.md` and the updated project context.
 
@@ -177,16 +182,17 @@ Turns all the documentation into a task plan ordered by dependency.
   3. Generates one file per task in `plan/tasks/`.
   4. Generates `DEPEND.md` with the mermaid graph and the waves of tasks that can run in parallel.
   5. Checks coverage: every `FR-n` with Must priority must be in at least one task.
-  6. Presents the plan to the user for approval before starting Construction.
+  6. Presents the plan to the user for approval. Construction itself starts at its own gate.
 - **Naming:** `T-n Summary in a few words` (for example `T-1 Sign-up`, `T-2 Login Flow`). File: `T-1-sign-up.md`.
 - **Content of each task:** goal, requirements covered (`FR-n`, `NFR-n`, `M-n`), dependencies, acceptance criteria, test type (unit, e2e or both) and files likely to be touched.
 - **Output:** `plan/tasks/`, `DEPEND.md` and `PROGRESS.md` initialized with all tasks as Pending.
 
 ### 7. Construction (automatic)
 
-Implements the tasks, one by one, in topological order, without user intervention unless something blocks.
+Implements the tasks, one by one, in topological order. After the user confirms the gate, it runs without user intervention unless something blocks.
 
 - **Branch:** one per intent, `neutrino/NNN-slug`, checked out in the intent's workspace (a worktree or the project directory). Every command of the phase runs there.
+- **Construction gate:** before the first task, the agent tells the user how many tasks will be built, in how many waves and how many start out blocked, and asks for confirmation to start. When parallel execution is possible (see Parallelism), the same question asks whether to build in parallel or sequentially. The answer goes to the audit and to the `Execution` section of `PROGRESS.md` (gate and mode), so the gate is asked once per plan. If the user answers "not now", the intent stays at the gate and `resume` comes back to it.
 - **Cycle of each task:**
   1. Marks the task as In progress in `PROGRESS.md`.
   2. Implements the code.
@@ -195,7 +201,7 @@ Implements the tasks, one by one, in topological order, without user interventio
   5. The reviewer agent checks the result against the task's acceptance criteria.
   6. Marks the task as Done in `PROGRESS.md` and makes a commit following Conventional Commits (code, tests and `PROGRESS.md` in the same commit).
 - **Blocking:** if the gates fail three times in a row, or if the task depends on something ambiguous in the documents, the agent marks the task as Blocked with the reason, carries on with the tasks that do not depend on it and asks the user when there is nothing left to do. It never invents a requirement.
-- **Parallelism:** optional. When the harness supports subagents with isolated workspaces, the tasks in the same wave can run in parallel. Without that support, execution is sequential.
+- **Parallelism:** chosen by the user at the Construction gate. It is offered when the harness supports subagents with isolated workspaces and at least one wave of `DEPEND.md` has more than one task. In parallel mode the tasks of a wave are implemented at the same time, each in its own temporary workspace, and integrated one at a time in `T-n` order, with gates, review and one commit per task. Without that support, or when the user prefers, execution is sequential.
 - **Resuming:** reads `STATE.md` and `PROGRESS.md`. A task In progress with no commit has its working tree inspected: the agent continues the work if it is consistent, or discards it and restarts the task.
 
 ### 8. Closing
@@ -206,9 +212,10 @@ Confirms that the intent delivered what it promised and leaves the project ready
   1. Builds the coverage matrix `FR-n` → `T-n` → test and points out gaps.
   2. Runs the full suite one last time.
   3. Updates `.neutrino/context/` with what changed (stack, conventions, new modules) and records the last commit.
-  4. Generates `SUMMARY.md`.
-  5. Offers to open the pull request, if the harness has access to the remote repository. The PR goes from the intent branch to the base branch recorded in `STATE.md`.
-  6. In worktree mode, asks the user whether to remove the worktree. The branch is kept.
+  4. Adds to the backlog the blocked tasks the user gave up on, the gaps accepted as pending and the open items left behind.
+  5. Generates `SUMMARY.md`.
+  6. Offers to open the pull request, if the harness has access to the remote repository. The PR goes from the intent branch to the base branch recorded in `STATE.md`.
+  7. In worktree mode, asks the user whether to remove the worktree. The branch is kept.
 - **Output:** `SUMMARY.md` with what was delivered, the coverage matrix, the main decisions and what is pending or blocked. `STATE.md` moves to Done.
 
 ## Question format
@@ -254,7 +261,7 @@ The door type is **informational only**: it helps the user calibrate how much at
 
 Every decision made during the intent becomes an entry in the intent's `AUDIT.md`. The file is append-only: entries are never edited or deleted, and a correction becomes a new entry.
 
-**What creates an entry:** each answered question, the choice of profile and phases, the approval of screens and of the plan, each phase advance or reopening, each conflict between decisions that was detected and what the user chose to do, each blocked task and each decision the agent made on its own during Construction.
+**What creates an entry:** each answered question, the choice of profile and phases, the approval of screens and of the plan, each phase advance or reopening, each conflict between decisions that was detected and what the user chose to do, each blocked task, each backlog entry added or changed and each decision the agent made on its own during Construction.
 
 **Format:** entries separated by a `---` line with a blank line before and after.
 
@@ -295,6 +302,36 @@ The agent does not commit these files; they stay in the working tree for the use
 
 In Claude Code this is enforced by a hook: it takes a fingerprint of the working tree when the user sends a prompt and compares it when the agent is about to stop; if the tree changed, the agent is sent back once to write the entry. In harnesses without hooks, the same rule is in the `AGENTS.md` block.
 
+## Future backlog
+
+What the user decides to leave out is kept in `.neutrino/BACKLOG.md`, one file for the whole project, so that future intents can consult it. An entry records that something was considered and left for later, and why; it is not a requirement, and when it is taken up it goes through the phases like any other idea.
+
+```markdown
+### B-003-1 [Short title]
+
+- **Status**: [Open | Taken by NNN-slug | Discarded]
+- **Type**: [Out of scope | Requirement left out | Abandoned task | Open item]
+- **Origin**: [NNN-slug, phase, IDs involved (F-2, FR-7, T-5, Q3)]
+- **Added at**: [YYYY-MM-DD]
+- **Description**: [What was left out]
+- **Reason**: [Why it was left out]
+```
+
+**What creates an entry:** only what the user decided or accepted to leave out.
+
+| Moment | What goes in |
+| --- | --- |
+| End of Ideation | Each item out of scope. |
+| End of any loop phase | What the user explicitly left for later in an answer. |
+| Plan approval | Each Should or Could `FR-n` that no task covers. |
+| Closing | Blocked tasks the user gave up on, gaps accepted as pending and open items left behind. |
+
+**IDs:** `B-NNN-n`, with the number of the intent that added the entry and a sequence within it. Intents built in parallel, on different branches, never create the same ID. Entries are grouped under one heading per intent.
+
+**Consulting:** during Initiation the agent reads the backlog, lists in `INIT.md` the open entries related to the idea and asks the user which ones the intent takes up. Those change to `Taken by NNN-slug` and become input for Ideation; if the intent does not deliver them, Closing sets them back to `Open`.
+
+Entries are never deleted: the status changes to `Taken by NNN-slug` or `Discarded`. Every addition and status change is recorded in the intent's audit. The rules the skills follow are in `skills/neutrino/references/backlog.md`.
+
 ## Folder structure
 
 ```text
@@ -303,6 +340,7 @@ In Claude Code this is enforced by a hook: it takes a fingerprint of the working
 │   ├── CODEBASE.md
 │   ├── STACK.md
 │   └── CONVENTIONS.md
+├── BACKLOG.md
 ├── out-audit/
 │   └── out-audit-2026-11-12.md
 ├── worktrees/
@@ -344,9 +382,10 @@ Folders for skipped phases are not created.
 | `context/CODEBASE.md` | Code map: modules, responsibilities, entry points and the last analyzed commit. |
 | `context/STACK.md` | Languages, frameworks, database, infrastructure and test tooling in use. |
 | `context/CONVENTIONS.md` | Code patterns, naming, folder and test organization. |
+| `BACKLOG.md` | What was decided to leave out, with the reason, shared across intents and consulted when a new one starts. |
 | `out-audit/out-audit-<YYYY-MM-DD>.md` | Changes made outside an intent, one file per day, append-only. |
 | `intents/NNN-slug/` | One folder per intent, numbered in sequence with three digits. |
-| `STATE.md` | Current phase and round, profile, planned and skipped phases, overall status of the intent. |
+| `STATE.md` | Current phase and round, profile, planned and skipped phases, confidence of each loop phase, overall status of the intent. |
 | `AUDIT.md` | All of the intent's audit entries. |
 | `SUMMARY.md` | Final summary generated at Closing, with the coverage matrix. |
 | `init/INIT.md` | The user's original input, unedited, plus the summary of the idea and of the affected code. |
@@ -356,8 +395,8 @@ Folders for skipped phases are not created.
 | `question-<phase>-NN.md` | Question round files, inside the phase folder. |
 | `refined-mockups/` | `M-n` screens in HTML and CSS, the navigation `index.html` and `REVIEW.md` with the feedback from each round. |
 | `plan/tasks/` | One file per `T-n` task. |
-| `plan/DEPEND.md` | Mermaid dependency graph and the waves of parallel tasks. |
-| `plan/PROGRESS.md` | Status of each task (Pending, In progress, Done, Blocked), what is in progress now and the reason for each block. |
+| `plan/DEPEND.md` | Mermaid dependency graph and the waves of tasks that can run in parallel. |
+| `plan/PROGRESS.md` | The gates, whether the Construction gate was confirmed and the execution mode (sequential or parallel), the status of each task (Pending, In progress, Done, Blocked), what is in progress now and the reason for each block. |
 
 ## Skill and agent architecture
 
@@ -389,7 +428,7 @@ The rule for dividing: **what talks to the user is a skill**, run in the main co
 neutrino/
 ├── skills/            # one SKILL.md per skill, with references
 ├── agents/            # one .md per agent role (prompt + inputs + outputs)
-├── templates/         # question, audit entry, STATE, FR, NFR, task, PROGRESS
+├── templates/         # question, audit entry, STATE, FR, NFR, task, PROGRESS, BACKLOG
 └── adapters/
     ├── claude-code/   # subagents, commands, out-audit hook and installation
     └── generic/       # AGENTS.md and instructions for harnesses without native support
@@ -403,7 +442,7 @@ The skills use the `SKILL.md` format (frontmatter with `name` and `description`,
 | --- | --- | --- |
 | Native multiple-choice questions | Used for rounds of up to 3 questions | Questions as text in the chat, same format |
 | Subagents | Agent roles run in an isolated context | The skill performs the role in the main conversation, reading the same prompt |
-| Isolated workspaces | Tasks in a wave run in parallel | Sequential execution |
+| Isolated workspaces | The Construction gate offers to run the tasks of a wave in parallel | Sequential execution |
 | Switching the session's working directory | The session moves into the intent's worktree | Absolute paths under the worktree and `git -C` |
 | Commands (slash commands) | `/neutrino new`, `/neutrino resume` | The user asks by the skill's name |
 | Remote repository access | Closing opens the PR | Closing shows the PR text for the user to paste |
@@ -447,7 +486,7 @@ Refs: T-4, FR-5, FR-6
 - The user can end any round and move on at any time.
 - The user can reopen any earlier phase at any time.
 - The agent never invents a requirement: if information is missing during Construction, the task is blocked and the user is consulted.
-- The plan only becomes code after the user approves it.
+- The plan only becomes code after the user approves it and confirms the Construction gate.
 
 ### Versioning
 

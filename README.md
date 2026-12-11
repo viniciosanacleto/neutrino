@@ -16,7 +16,7 @@ Each piece of work is an **intent**, stored in `.neutrino/intents/NNN-slug/`. An
 
 | # | Phase | What it produces |
 | --- | --- | --- |
-| 1 | Initiation | The registered intent, its profile and the phases that will run |
+| 1 | Initiation | The registered intent, its profile, the phases that will run and the backlog entries it takes up |
 | 2 | Ideation | Problem, goal, actors and usage flows (`F-n`) |
 | 3 | Functional Requirements | Testable requirements (`FR-n`) with acceptance criteria |
 | 4 | Non-Functional Requirements | Technical decisions (`NFR-n`) and the build, lint and test commands |
@@ -103,7 +103,7 @@ Without native harness features, Neutrino still works through fallbacks:
 | --- | --- | --- |
 | Multiple-choice questions | Used for rounds of up to 3 questions | Questions as text, in the same format |
 | Subagents | Each role runs in an isolated context | The main agent performs the role |
-| Isolated workspaces | Tasks in the same wave run in parallel | Sequential execution |
+| Isolated workspaces | You can choose to build the tasks of each wave in parallel | Sequential execution |
 | Switching the working directory | The session moves into the intent's worktree | The agent uses absolute paths under the worktree |
 | Commands | `/neutrino new` | You ask for "neutrino new ..." |
 | Remote repository access | Closing opens the PR | Closing shows the PR text |
@@ -194,11 +194,23 @@ In harnesses without commands, ask in plain text: "neutrino resume".
 - Rounds of **up to 3 questions** are asked in the conversation.
 - Rounds with **more than 3 questions** arrive in a file, for example `.neutrino/intents/001-social-login/fr/question-fr-02.md`. Fill in the `Answer:` field of each question with the option letter or free text, and tell the agent when you are done.
 - Option **A** is always the one the agent suggests. The **Door Type** tells you whether the decision is hard to reverse (one-way) or easy (two-way).
-- At the end of each round, the agent shows what is covered and recommends continuing or moving on. The decision is yours, and you can end a phase at any time: unanswered questions are recorded as open items.
+- At the end of each round, the agent shows what is covered and a **confidence level**, a percentage and a level (Low, Medium or High) based on how many of the phase's points are covered, with the list of what is still open:
+
+  ```text
+  Confidence: 70% (Medium) — 14 of 20 points covered
+  Still open:
+  - F-4 has no outcome defined
+  - concurrency not discussed in F-2
+  ```
+
+- While the agent sees questions that would still change the document, it **suggests another round** and says what that round would cover. It recommends moving on only when it has nothing relevant left to ask.
+- The decision is yours, and you can end a phase at any time: unanswered questions are recorded as open items, and the phase keeps the confidence it ended with in `STATE.md`.
 
 ### During Construction
 
-Construction runs without intervention. For each task, the agent implements it, writes the tests (unit tests for backend, e2e for frontend), runs build, lint and the whole suite, goes through a review against the acceptance criteria, and makes a commit:
+Construction opens with a **gate**: the agent tells you how many tasks the plan has, in how many waves, and asks for confirmation to start. When the harness supports isolated workspaces and some wave has more than one task, the same question offers two ways to start: **in parallel**, wave by wave, following the dependency graph in `plan/DEPEND.md`, or **sequentially**, one task at a time. Either way the result is one commit per task with the gates passing. You can answer "not now" and come back later with `/neutrino resume`.
+
+After the gate, Construction runs without intervention. For each task, the agent implements it, writes the tests (unit tests for backend, e2e for frontend), runs build, lint and the whole suite, goes through a review against the acceptance criteria, and makes a commit:
 
 ```text
 feat(auth): add Google sign-in
@@ -229,6 +241,27 @@ What to know about worktrees:
 - The pull request is opened from the intent branch itself; no other branch is created. At Closing the agent asks whether to remove the worktree. Removing it deletes only the directory: the branch and the commits stay.
 - To remove one by hand: `git worktree remove .neutrino/worktrees/NNN-slug`.
 
+### Future backlog
+
+What you decide to leave out is not lost. The agent records it in `.neutrino/BACKLOG.md`, one file for the whole project, with the reason:
+
+- the items you put **out of scope** during Ideation, and anything you leave "for later" in an answer;
+- the **Should** and **Could** requirements that did not enter the plan;
+- the **blocked tasks** you gave up on and the **open items** left at Closing.
+
+```markdown
+### B-001-2 Sign in with Apple
+
+- **Status**: Open
+- **Type**: Out of scope
+- **Origin**: 001-social-login, Ideation, F-2
+- **Added at**: 2026-12-10
+- **Description**: Let users sign in with their Apple account, next to Google sign-in.
+- **Reason**: Needs a paid Apple developer account; to be decided after the first release.
+```
+
+When you start a new intent, the agent reads the backlog, shows the open entries related to your idea and asks which ones the intent takes up. Entries are never deleted: they change to `Taken by NNN-slug` or `Discarded`.
+
 ### Changes outside Neutrino
 
 You can still ask the agent for a change without starting an intent. When Neutrino is installed and the current branch is not an intent branch (`neutrino/NNN-slug`), the agent ends the turn by:
@@ -255,6 +288,7 @@ In Claude Code this is enforced by a hook that compares the working tree at the 
 │   ├── CODEBASE.md
 │   ├── STACK.md
 │   └── CONVENTIONS.md
+├── BACKLOG.md                # what was decided to leave out, kept for future intents
 ├── out-audit/                # changes made outside an intent, one file per day
 │   └── out-audit-2026-11-12.md
 ├── worktrees/                # one checkout per intent built in a worktree; ignored by git

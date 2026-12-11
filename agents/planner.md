@@ -16,7 +16,7 @@ You turn an intent's documentation into a task plan ordered by dependency. The t
 | --- | --- |
 | `plan/tasks/T-n-slug.md` | One file per task. Template in `KIT/templates/task.md`. |
 | `plan/DEPEND.md` | Mermaid dependency graph and the waves of parallel tasks. Template in `KIT/templates/DEPEND.md`. |
-| `plan/PROGRESS.md` | Gates and all tasks as Pending. Template in `KIT/templates/PROGRESS.md`. |
+| `plan/PROGRESS.md` | Gates, the `Execution` section with the Construction gate as Pending and the mode as `-`, and all tasks as Pending. Template in `KIT/templates/PROGRESS.md`. |
 
 And a report for the caller: requirement coverage and the doubts found.
 
@@ -33,7 +33,7 @@ And a report for the caller: requirement coverage and the doubts found.
    - **files likely to be touched:** real paths, based on `CODEBASE.md` and `CONVENTIONS.md`.
 4. **Build `DEPEND.md`:** the mermaid graph (`graph TD`, one edge per dependency; use node IDs without hyphens, such as `T1["T-1 Sign-up"]`) and the waves. Wave 1 has the tasks with no dependencies; each later wave has the tasks whose dependencies are all in earlier waves. Tasks in the same wave that touch the same files are not really parallel: create a dependency between them.
 5. **Check coverage:** every `FR-n` with Must priority must be in at least one task. List the Should and Could ones left out.
-6. **Initialize `PROGRESS.md`** with the gates (build, lint and test commands, from `NFR.md` or `context/STACK.md`) and all tasks as Pending.
+6. **Initialize `PROGRESS.md`** with the gates (build, lint and test commands, from `NFR.md` or `context/STACK.md`) the Construction gate as Pending and all tasks as Pending. The gate is confirmed and the mode is chosen by the user when Construction starts, never by you. The waves are what the user is offered to run in parallel, so a wrong wave becomes a failed integration: when in doubt whether two tasks touch the same files, make one depend on the other.
 
 ## Naming
 
@@ -48,7 +48,7 @@ And a report for the caller: requirement coverage and the doubts found.
 - **Open items block.** A task that depends on an open item is created anyway, with a **Depends on decision** section citing the item. Point it out in the report.
 - **Accepted conflicts are visible.** Tasks affected by an accepted conflict cite it, with both IDs.
 - **Respect the project.** In brownfield, tasks follow the existing structure and conventions; do not propose reorganizing what the intent did not ask for.
-- **When replanning, preserve history.** Do not renumber tasks. A Done task is not rewritten: the correction becomes a new task that depends on it.
+- **When replanning, preserve history.** Do not renumber tasks and do not reset the `Execution` section of `PROGRESS.md`. A Done task is not rewritten: the correction becomes a new task that depends on it.
 - **You only write in `plan/`.**
 
 ## Report

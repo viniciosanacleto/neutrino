@@ -26,3 +26,8 @@
 - **Undelivered requirements**: [FR-n | none]
 - **Open items**: [item | none]
 - **Accepted conflicts**: [ID × ID | none]
+
+## Backlog
+
+- **Added**: [B-NNN-n Title, ... | none]
+- **Taken up**: [B-NNN-n Title (delivered | back to Open), ... | none]

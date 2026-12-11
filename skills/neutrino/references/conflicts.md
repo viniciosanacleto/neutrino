@@ -53,5 +53,5 @@ Used when the user chooses to revisit an earlier decision and when they ask for 
 5. **Plan.** If a plan already exists, reassess the affected tasks:
    - Pending or Blocked task: update the task file and, if dependencies changed, `DEPEND.md`;
    - Done task whose requirement changed: create a new correction task `T-n` that depends on the original. Do not rewrite commits.
-   - show the user what changed in the plan and ask for approval before continuing Construction.
+   - show the user what changed in the plan, state how many tasks are left to build, and ask for approval before continuing Construction. When the Construction gate was already confirmed, this approval stands in for it.
 6. **Resume.** Clear the reopening from `STATE.md`, commit the corrections with `docs(neutrino): ...`, and resume the origin phase from where it was.

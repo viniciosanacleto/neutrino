@@ -7,7 +7,7 @@ description: Neutrino phase 1 (Initiation). Creates the intent in .neutrino/inte
 
 Turns the user's idea into a registered intent, with a defined profile and phases. Single-pass phase.
 
-Read first: `../neutrino/references/core.md`, `worktrees.md`, `audit.md` and `questions.md` (same folder).
+Read first: `../neutrino/references/core.md`, `worktrees.md`, `audit.md`, `questions.md` and `backlog.md` (same folder).
 
 **Input:** free text or the path of a file containing the idea.
 
@@ -42,6 +42,7 @@ Add to `INIT.md`, below the original input:
 
 - **Idea summary:** what the user wants to build, in one paragraph, without adding requirements they did not ask for.
 - **Affected code:** the modules and entry points from `context/CODEBASE.md` that the idea should touch, and why. In greenfield, write "New project".
+- **Related backlog:** the Open entries of `.neutrino/BACKLOG.md` related to the idea, as described in "Consulting the backlog" in `backlog.md`. If the file does not exist or nothing is related, write "None".
 
 ### 4. Classify the profile and propose the phases
 
@@ -69,11 +70,14 @@ The profile is only the starting point: adjust the proposal to the idea. A trivi
 
 Present to the user the profile, the proposed phases and the skipped ones, and ask for confirmation in the standard question format (up to 3 questions, in the conversation). They can include or skip any non-mandatory phase.
 
+If **Related backlog** has entries, ask in the same round which ones this intent takes up (`backlog.md`). An entry the user takes up may change the profile or the phases: adjust the proposal before recording it.
+
 ### 5. Record and move on
 
-1. Fill in `STATE.md` with the profile, the planned phases (with the NFR mode: Full or Reduced) and the skipped ones.
+1. Fill in `STATE.md` with the profile, the planned phases (with the NFR mode: Full or Reduced) and the skipped ones. The **Confidence** column starts as `-`; the loop phases fill it in.
 2. Record in `AUDIT.md` the choice of profile and phases (`Actor: User`), with the options presented and what was adjusted.
-3. End the phase as described in "Ending a phase" in `core.md`. Commit: `docs(neutrino): start intent NNN-slug`, including `.neutrino/context/` if it was created or updated.
+3. For each backlog entry the user took up, set its `Status` to `Taken by NNN-slug` in `.neutrino/BACKLOG.md`, note it in **Related backlog** in `INIT.md` and record it in the audit.
+4. End the phase as described in "Ending a phase" in `core.md`. Commit: `docs(neutrino): start intent NNN-slug`, including `.neutrino/context/` and `.neutrino/BACKLOG.md` if they were created or updated.
 
 ## Output
 
@@ -81,4 +85,4 @@ Present to the user the profile, the proposed phases and the skipped ones, and a
 
 ## Resuming
 
-If `STATE.md` points to Initiation, check what already exists (the workspace recorded in `STATE.md`, and the worktree itself when that is the mode? `INIT.md` with the original input? with the summary? `context/`? profile filled in?) and continue from the first missing step.
+If `STATE.md` points to Initiation, check what already exists (the workspace recorded in `STATE.md`, and the worktree itself when that is the mode? `INIT.md` with the original input? with the summary? `context/`? related backlog listed? profile filled in?) and continue from the first missing step.

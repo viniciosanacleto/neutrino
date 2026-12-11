@@ -60,11 +60,22 @@ At the end of each round, show per flow:
 
 Example: "F-1 to F-3 covered; F-4 has no error cases; concurrency not discussed in F-2".
 
-Recommend moving on when every flow has requirements with acceptance criteria and the `Must` ones have error cases.
+Then show the confidence and the recommendation, as described in "Confidence" and "Keep pushing" in `loop.md`.
+
+**Confidence points:**
+
+- each `F-n` has at least one requirement: 1 point per flow;
+- each `FR-n` has acceptance criteria with concrete values: 1 point per requirement;
+- each `FR-n` has error cases, or the user said it has none: 1 point per requirement;
+- each `FR-n` has a priority the user confirmed: 1 point per requirement;
+- each focus category (validations, permissions, states, business rules, error messages, limits, concurrency) was discussed for each flow, or marked as not applicable to it: 1 point per category and flow;
+- each assumption and open item inherited from Ideation was turned into a question: 1 point each.
+
+Suggest another round while any of these is open, following the progression: a flow whose main path is covered still has alternatives, errors, limits and concurrency to go through. Recommend moving on when every flow has requirements with acceptance criteria, the requirements have error cases, the focus categories were gone through and you have no question left that would change `FR.md`.
 
 ## Ending
 
-When the user decides to move on, follow "Ending a phase" in `core.md`. Commit: `docs(neutrino): consolidate functional requirements for intent NNN-slug`.
+When the user decides to move on, follow "Ending a phase" in `core.md`. What the user explicitly left for later during the rounds goes to `.neutrino/BACKLOG.md` (`../neutrino/references/backlog.md`). Commit: `docs(neutrino): consolidate functional requirements for intent NNN-slug`.
 
 ## Reopening
 

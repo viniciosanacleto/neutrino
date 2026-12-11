@@ -1,11 +1,11 @@
 ---
 name: neutrino-build
-description: Neutrino phase 7 (Construction). Walks the task graph in topological order and, for each T-n task, invokes the task-builder and the reviewer, runs the build, lint and test gates, updates PROGRESS.md and makes a Conventional Commits commit. Runs without user intervention unless something blocks. Use when the intent's STATE.md points to the Construction phase.
+description: Neutrino phase 7 (Construction). Walks the task graph in topological order and, for each T-n task, invokes the task-builder and the reviewer, runs the build, lint and test gates, updates PROGRESS.md and makes a Conventional Commits commit. Starts with a gate that tells the user how many tasks will be built and asks for confirmation and whether to build the tasks of each wave in parallel; after that it runs without user intervention unless something blocks. Use when the intent's STATE.md points to the Construction phase.
 ---
 
 # Construction (automatic)
 
-Implements the tasks of the approved plan, one by one, in topological order, without user intervention unless something blocks. You are the conductor: the `task-builder` implements, the `reviewer` checks, and you take care of the state, `PROGRESS.md` and the commits.
+Implements the tasks of the approved plan, one by one, in topological order. It starts with a gate, where the user confirms the start; after that it runs without user intervention unless something blocks. You are the conductor: the `task-builder` implements, the `reviewer` checks, and you take care of the state, `PROGRESS.md` and the commits.
 
 Read first, in `../neutrino/references/`: `core.md`, `worktrees.md`, `conflicts.md`, `audit.md`, `commits.md`.
 
@@ -15,11 +15,45 @@ Read first, in `../neutrino/references/`: `core.md`, `worktrees.md`, `conflicts.
 2. Confirm that you are in the intent's workspace (`Workspace` in `STATE.md`): in worktree mode, the intent's worktree, with the environment prepared (`worktrees.md`); in both modes, on the branch `neutrino/NNN-slug`. Every command of this phase, yours and the subagents', runs there.
 3. Update `STATE.md` (Construction phase).
 4. Read `plan/DEPEND.md` and `plan/PROGRESS.md` and identify the gates (build, lint and test commands, at the top of `PROGRESS.md`).
-5. If a task is In progress, follow **Resuming** before picking a new one.
+5. If the **Construction gate** in the `Execution` section of `PROGRESS.md` is Pending, run the gate below before touching any task.
+6. If a task is In progress, follow **Resuming** before picking a new one.
+
+## Construction gate
+
+No task starts before the user confirms. The plan approval says the plan is right; the gate says "build it now".
+
+1. **Count** from `PROGRESS.md` and `DEPEND.md`: the tasks that will be built (the Pending ones), the waves they are in, and how many of them start out blocked because they depend on an open item.
+2. **Check whether parallel execution is possible.** It is when both hold: the harness supports subagents with isolated workspaces (see **Parallelism**), and at least one wave of `DEPEND.md` has more than one task to build.
+3. **Inform and ask**, in the standard question format (`questions.md`), in the conversation, in a single question. It states the numbers and, when parallel execution is possible, the waves that would run in parallel: "The plan has 12 tasks in 4 waves; 1 starts blocked (T-9, open item Q4 of FR). Waves 2 and 3 have 4 tasks each. Start Construction?"
+
+   ```markdown
+   Options:
+   A. (Suggested) Start in parallel, wave by wave, following `plan/DEPEND.md`
+   B. Start sequentially, one task at a time
+   C. Not now
+   X. Other option. Describe.
+   ```
+
+   The context says what each mode costs: parallel finishes sooner and uses more subagents at once; sequential is slower and simpler to follow. When parallel execution is not possible, do not offer it: the options are `A. (Suggested) Start Construction` (sequential), `B. Not now` and `X`, and the context says in one sentence why (the harness has no isolated workspaces, or every wave has a single task).
+
+4. **Record** the answer in `AUDIT.md` (`Actor: User`, `Artifact: plan/PROGRESS.md`), with the task count and the mode in `Choice`.
+5. Depending on the answer:
+   - **Start**, in parallel or sequentially: set **Construction gate** to `Confirmed at <timestamp>` and **Mode** to `Parallel` or `Sequential` in `PROGRESS.md`, and go on to the first task. The change is committed along with the first task.
+   - **Not now:** leave the gate as Pending, write in `STATE.md` that the next step is to confirm the Construction gate, commit `docs(neutrino): hold construction of intent NNN-slug` and stop. `resume` comes back to this gate.
+   - **Anything else** (adjust the plan, reopen a phase): go back to Pre-Construction or follow `conflicts.md`. The gate stays Pending.
+
+The user can change the mode later by asking ("go on in parallel", "finish sequentially"): update **Mode**, record it in the audit and apply it from the next task or wave on.
+
+The gate is asked once per plan. When a reopening changes the plan after the gate was confirmed, the approval asked in step 5 of the reopening procedure (`conflicts.md`) states the new number of tasks to build and stands in for the gate.
+
+A `PROGRESS.md` with no `Execution` section comes from an intent planned before the gate existed: if any task is already In progress, Done or Blocked, treat the gate as confirmed and the mode as Sequential; if all are Pending, add the section and run the gate.
 
 ## Choosing the next task
 
-The next task is the lowest-numbered one that is Pending and whose dependencies are all Done. Tasks that depend, directly or indirectly, on a Blocked one are not eligible.
+A task is **eligible** when it is Pending and its dependencies are all Done. Tasks that depend, directly or indirectly, on a Blocked one are not eligible.
+
+- **Sequential mode:** the next task is the lowest-numbered eligible one.
+- **Parallel mode:** the next batch is every eligible task of the lowest wave that still has one. See **Parallelism**.
 
 ## Cycle of each task
 
@@ -32,7 +66,7 @@ The next task is the lowest-numbered one that is Pending and whose dependencies 
    - **Rejected:** send the findings back to the builder and repeat from step 2. This counts as one attempt.
 6. **Finish.** Mark the task as Done in `PROGRESS.md`, clear **In progress now** and make **one commit** with code, tests and `PROGRESS.md` together, as described in `commits.md`, with the footer `Refs: T-n, FR-n...`.
 
-After each commit, choose the next task. Do not stop to ask for confirmation between tasks: the plan approval has already been given.
+After each commit, choose the next task. Do not stop to ask for confirmation between tasks: the gate has already been confirmed.
 
 ## Decisions during Construction
 
@@ -59,25 +93,36 @@ When there is no eligible task left and there are blocked ones, commit `docs(neu
 
 - missing information: record it in the audit, update the corresponding phase document and the task file, set the task back to Pending and continue;
 - conflict or requirement change: follow `conflicts.md`, including the reopening procedure;
-- the user gives up on the task: keep it Blocked, with the reason updated; it will show up as pending at Closing.
+- the user gives up on the task: keep it Blocked, with the reason updated; it will show up as pending at Closing, which adds it to the backlog.
 
-## Parallelism (optional)
+## Parallelism
 
-When the harness supports subagents with isolated workspaces (for example, git worktrees), the eligible tasks in the same wave of `DEPEND.md` can be implemented in parallel:
+Used only when **Mode** in `PROGRESS.md` is `Parallel`, which the user chose at the gate. Never switch to parallel on your own.
 
-1. Invoke one `task-builder` per task, each in its own temporary workspace, created from the intent branch's current commit. These task workspaces are separate from the intent's worktree and are discarded after integration.
-2. Integrate the results into the intent branch **one at a time**, in `T-n` order: apply the changes, run the full gates again, go through the `reviewer`, update `PROGRESS.md` and make the task's commit.
-3. If integrating a task conflicts with one already integrated, discard its result and redo the task sequentially.
+It needs subagents with isolated workspaces (for example, git worktrees): each `task-builder` works on its own copy of the code, so two tasks never write to the same working tree. The waves come from `plan/DEPEND.md`: tasks in the same wave do not depend on each other.
 
-The end result is the same as sequential execution: one commit per task, with gates passing on each. Without isolated workspaces, execution is sequential.
+For each batch (the eligible tasks of a wave):
+
+1. Mark every task of the batch as In progress in `PROGRESS.md` and list them all in **In progress now**. A batch with a single task follows the sequential cycle.
+2. Invoke one `task-builder` per task, at the same time, each in its own temporary workspace created from the intent branch's current commit. These task workspaces are separate from the intent's worktree and are discarded after integration.
+3. Integrate the results into the intent branch **one at a time**, in `T-n` order: apply the changes, run the full gates again, go through the `reviewer`, mark the task as Done in `PROGRESS.md` and make the task's commit. The other tasks of the batch stay In progress until their turn.
+4. If integrating a task conflicts with one already integrated, or the gates fail after integration, discard its result and redo the task sequentially, on top of the tasks already integrated. This counts as one attempt.
+5. A task whose builder reports a block is Blocked as in **Blocking**; the rest of the batch goes on.
+6. When the batch is integrated, choose the next one. A wave only starts after the tasks of the earlier waves it depends on are Done.
+
+The end result is the same as sequential execution: one commit per task, in `T-n` order within the wave, with gates passing on each.
+
+If the isolated workspaces stop being available in the middle of the phase (another harness resumed the intent), say so, set **Mode** to `Sequential`, record it in the audit (`Actor: Agent`) and carry on.
 
 ## Resuming
 
-Read `STATE.md` and `PROGRESS.md`. For a task In progress:
+Read `STATE.md` and `PROGRESS.md`. If the Construction gate is Pending, run it; a confirmed gate is not asked again. For a task In progress:
 
 - **A commit for it already exists** (`git log --grep "T-n"`): `PROGRESS.md` is out of date. Fix the status and carry on.
 - **No commit and the working tree has changes:** inspect them against the task file. If the work is consistent (it compiles, it heads in the task's direction), continue from it, passing the builder what already exists. If it is inconsistent, discard it and restart the task. Record the decision in `AUDIT.md` (`Actor: Agent`).
 - **No commit and the working tree is clean:** restart the task.
+
+In parallel mode more than one task can be In progress. Apply the rules above to each one; the task workspaces of an interrupted batch are gone, so a task with no commit and nothing in the intent's working tree goes back to Pending and joins the next batch.
 
 ## End of the phase
 
