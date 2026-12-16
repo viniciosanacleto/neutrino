@@ -38,6 +38,7 @@ Round files: `ideation/question-ideation-NN.md`.
 - **Scope:** in and out;
 - **Assumptions:** what is being taken as true;
 - **Open items:** unanswered questions;
+- **For later phases:** what came up here and belongs to another phase, with the phase that will take it (`loop.md`, "Confidence");
 - **Accepted conflicts**, if any.
 
 Consolidate at the end of every round. Each new flow gets the next `F-n`; a changed flow keeps its ID.
@@ -64,7 +65,7 @@ Then show the confidence and the recommendation, as described in "Confidence" an
 - the scope lists what is in: 1 point; what is out, with the reason for each item: 1 point;
 - each assumption was confirmed by the user or turned into a question: 1 point per assumption.
 
-Suggest another round while any of these is open or the last round brought a new actor or flow. Recommend moving on when the flows, their alternatives and the scope are defined and you have no question left that would change `IDEATION.md`. Detailed error cases do not hold Ideation back: they are a matter for Functional Requirements.
+Suggest another round while any of these is open or the last round brought a new actor or flow. Recommend moving on when the flows, their alternatives and the scope are defined and you have no question left that would change `IDEATION.md`. Detailed error cases do not hold Ideation back and do not lower its confidence: they are a matter for Functional Requirements, and go in **For later phases**.
 
 ## Ending
 

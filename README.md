@@ -193,6 +193,7 @@ In harnesses without commands, ask in plain text: "neutrino resume".
 
 - Rounds of **up to 3 questions** are asked in the conversation.
 - Rounds with **more than 3 questions** arrive in a file, for example `.neutrino/intents/001-social-login/fr/question-fr-02.md`. Fill in the `Answer:` field of each question with the option letter or free text, and tell the agent when you are done.
+- Every question has the option **H. Help me decide**, written in your language. Choose it (or write `H` in the `Answer:` field) and the agent explains each option in more detail, with pros and cons, and asks the question again. Nothing is decided until you answer.
 - Option **A** is always the one the agent suggests. The **Door Type** tells you whether the decision is hard to reverse (one-way) or easy (two-way).
 - At the end of each round, the agent shows what is covered and a **confidence level**, a percentage and a level (Low, Medium or High) based on how many of the phase's points are covered, with the list of what is still open:
 
@@ -203,12 +204,13 @@ In harnesses without commands, ask in plain text: "neutrino resume".
   - concurrency not discussed in F-2
   ```
 
-- While the agent sees questions that would still change the document, it **suggests another round** and says what that round would cover. It recommends moving on only when it has nothing relevant left to ask.
+- What belongs to a later phase does not lower the confidence: it is listed apart, as noted for that phase.
+- While the agent sees questions that would still change the document, it **suggests another round** and says what that round would cover. If you choose another round, the agent asks the questions for what is still open; it does not ask you what to cover. It recommends moving on only when it has nothing relevant left to ask.
 - The decision is yours, and you can end a phase at any time: unanswered questions are recorded as open items, and the phase keeps the confidence it ended with in `STATE.md`.
 
 ### During Construction
 
-Construction opens with a **gate**: the agent tells you how many tasks the plan has, in how many waves, and asks for confirmation to start. When the harness supports isolated workspaces and some wave has more than one task, the same question offers two ways to start: **in parallel**, wave by wave, following the dependency graph in `plan/DEPEND.md`, or **sequentially**, one task at a time. Either way the result is one commit per task with the gates passing. You can answer "not now" and come back later with `/neutrino resume`.
+Construction opens with a **gate**: the agent tells you how many tasks the plan has, in how many waves, and asks for confirmation to start. When the harness supports isolated workspaces and some wave has more than one task, the same question offers two ways to start: **in parallel**, wave by wave, following the dependency graph in `plan/DEPEND.md`, or **sequentially**, one task at a time. Either way the result is one commit per task with the gates passing. In parallel mode each task is built in a temporary worktree of its own (in Claude Code, under `.claude/worktrees/`), which the agent removes once the task is integrated. You can answer "not now" and come back later with `/neutrino resume`.
 
 After the gate, Construction runs without intervention. For each task, the agent implements it, writes the tests (unit tests for backend, e2e for frontend), runs build, lint and the whole suite, goes through a review against the acceptance criteria, and makes a commit:
 

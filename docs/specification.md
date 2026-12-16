@@ -89,9 +89,9 @@ Ideation, Functional Requirements, Non-Functional Requirements and Refined Mocku
 
 Rounds evolve from the most common cases to the edge cases: main flow, then alternatives, then errors and exceptions, then limits and concurrency. Questions left unanswered when the user ends the phase go into the document as **Open items**.
 
-**Confidence.** At the end of every round the agent says how much of what the phase should cover is covered: `Confidence: 70% (Medium) — 14 of 20 points covered`, followed by the list of what is still open. Each loop phase defines its confidence points (for example, in Functional Requirements: each flow has a requirement, each requirement has acceptance criteria and error cases, each focus category was discussed for each flow). A point is covered when the document answers it with a decision of the user; each open item and each accepted conflict counts as a point not covered; points that do not apply are left out. The percentage is covered points over applicable points, and the level is Low below 50%, Medium from 50% to 79% and High from 80% up. The value is kept in the phase's row in `STATE.md`, goes to the audit when the phase ends, and is shown again with the plan in Pre-Construction. It measures the coverage of the questions, not the quality of the decisions.
+**Confidence.** At the end of every round the agent says how much of what the phase should cover is covered: `Confidence: 70% (Medium) — 14 of 20 points covered`, followed by the list of what is still open. Each loop phase defines its confidence points (for example, in Functional Requirements: each flow has a requirement, each requirement has acceptance criteria and error cases, each focus category was discussed for each flow). A point is covered when the document answers it with a decision of the user; each open item and each accepted conflict counts as a point not covered; points that do not apply are left out, and so is what belongs to a later phase, which is noted in the document's **For later phases** section and shown apart from what is still open. The list of what is still open holds only what a round of the current phase can settle, so with nothing open the confidence is 100%. The percentage is covered points over applicable points, and the level is Low below 50%, Medium from 50% to 79% and High from 80% up. The value is kept in the phase's row in `STATE.md`, goes to the audit when the phase ends, and is shown again with the plan in Pre-Construction. It measures the coverage of the questions, not the quality of the decisions.
 
-**Keep pushing.** While the agent can see questions that would still change the phase document (a point not covered, an open item, a step of the progression not reached, new points opened by the last answers), it suggests another round and says what that round would cover. It recommends moving on only when nothing relevant is left to ask. It suggests once per round, stays within the focus of the phase and never repeats a question already answered; if the user chooses to move on, the phase ends with the confidence it has.
+**Keep pushing.** While the agent can see questions that would still change the phase document (a point not covered, an open item, a step of the progression not reached, new points opened by the last answers), it suggests another round and says what that round would cover. Choosing another round starts it: the agent asks the questions for what is still open, without asking the user which point to improve. It recommends moving on only when nothing relevant is left to ask. It suggests once per round, stays within the focus of the phase and never repeats a question already answered; if the user chooses to move on, the phase ends with the confidence it has.
 
 ### Conflicts between decisions
 
@@ -201,7 +201,7 @@ Implements the tasks, one by one, in topological order. After the user confirms 
   5. The reviewer agent checks the result against the task's acceptance criteria.
   6. Marks the task as Done in `PROGRESS.md` and makes a commit following Conventional Commits (code, tests and `PROGRESS.md` in the same commit).
 - **Blocking:** if the gates fail three times in a row, or if the task depends on something ambiguous in the documents, the agent marks the task as Blocked with the reason, carries on with the tasks that do not depend on it and asks the user when there is nothing left to do. It never invents a requirement.
-- **Parallelism:** chosen by the user at the Construction gate. It is offered when the harness supports subagents with isolated workspaces and at least one wave of `DEPEND.md` has more than one task. In parallel mode the tasks of a wave are implemented at the same time, each in its own temporary workspace, and integrated one at a time in `T-n` order, with gates, review and one commit per task. Without that support, or when the user prefers, execution is sequential.
+- **Parallelism:** chosen by the user at the Construction gate. It is offered when the harness supports subagents with isolated workspaces and at least one wave of `DEPEND.md` has more than one task. In parallel mode the tasks of a wave are implemented at the same time, each in its own temporary workspace, and integrated one at a time in `T-n` order, with gates, review and one commit per task. The agent removes each task workspace as soon as its task is integrated, discarded or blocked, so none is left when the phase ends. Without that support, or when the user prefers, execution is sequential.
 - **Resuming:** reads `STATE.md` and `PROGRESS.md`. A task In progress with no commit has its working tree inspected: the agent continues the work if it is consistent, or discards it and restarts the task.
 
 ### 8. Closing
@@ -239,6 +239,7 @@ Options:
 A. (Suggested) [Option recommended by the agent]
 B. [Option B]
 C. [Option C]
+H. Help me decide.
 X. Other option. Describe.
 
 Answer:
@@ -247,6 +248,8 @@ Answer:
 Template rules:
 
 - Option A is always the one suggested by the agent.
+- `H. Help me decide.` is always present. It is not an answer: the agent explains each option in more detail (what it means in the project, pros and cons), says why A is the suggested one, and asks the same question again. Nothing is recorded as decided until the user answers.
+- The option letters are fixed; the option texts, including `Help me decide.` and `Other option. Describe.`, are written in the language of the intent.
 - The `Answer:` field is left empty for the user to fill in with the letter or with free text.
 - A question may accept multiple choices; in that case, the wording says so explicitly.
 
@@ -508,6 +511,7 @@ Each intent has one branch, `neutrino/NNN-slug`, and one workspace where that br
 - A new worktree has only the versioned files. The agent installs the dependencies and asks before copying ignored local configuration into it.
 - The list of worktrees is read from `git worktree list`, never from a saved absolute path. When an intent is resumed where its worktree does not exist (another machine, or it was removed), the worktree is recreated from the branch.
 - The pull request is opened from the intent branch in both modes; no other branch is created. At Closing the agent asks whether to remove the worktree, and removes only the directory.
+- The task workspaces of parallel Construction are not intent worktrees: the harness creates them in its own folder (in Claude Code, `.claude/worktrees/`) and the agent removes them, with their branches, without asking. The ones left by an interrupted session are listed when the intent is resumed and at Closing, and removed if the user accepts.
 - Intents created before this choice existed have no `Workspace` field and are treated as branch mode.
 
 The rules the skills follow are in `skills/neutrino/references/worktrees.md`.

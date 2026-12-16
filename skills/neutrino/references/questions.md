@@ -27,6 +27,7 @@ Options:
 A. (Suggested) [Option recommended by the agent]
 B. [Option B]
 C. [Option C]
+H. Help me decide.
 X. Other option. Describe.
 
 Answer:
@@ -35,13 +36,15 @@ Answer:
 Rules:
 
 - Option A is always the one you suggest. Base the suggestion on the project context and the decisions already made, not on a generic default.
-- The option `X. Other option. Describe.` is always present.
+- The option `H. Help me decide.` is always present, right before `X`. It is not an answer: see **Help me decide**.
+- The option `X. Other option. Describe.` is always present, and always the last one.
+- The letters are fixed. The fixed texts (`(Suggested)`, `Help me decide.`, `Other option. Describe.`) are written in the language of the intent, like the rest of the question: in Portuguese, `H. Me ajude a decidir.` and `X. Outra opção. Descreva.`.
 - The `Answer:` field is left empty for the user to fill in with the letter or with free text.
 - If the question accepts multiple choices, the wording says so explicitly.
 - `Context` says what the decision affects in concrete terms (which flows, which screens, what cost), in one or two sentences.
 - One question, one decision. Do not combine two decisions in the same question.
 
-In the harness's native mechanism, keep the same content: the suggested option comes first and is marked as suggested, the context and door type appear in the description, and the user can always answer with free text.
+In the harness's native mechanism, keep the same content: the suggested option comes first and is marked as suggested, the context and door type appear in the description, **Help me decide** is one of the options, in the language of the intent, and the user can always answer with free text. When the mechanism limits the number of options, Help me decide takes one of them; a question with more options than fit is written as text.
 
 ## Door Type
 
@@ -50,9 +53,43 @@ The door type is **informational only**: it helps the user calibrate how much at
 - **One-way:** hard or expensive to reverse later (data model, database, public API contract, authentication provider).
 - **Two-way:** easy to change later (button text, field order, utility library).
 
+## Help me decide
+
+`H` is a request for more information before answering. The user asks for it by choosing the option, by writing `H` in the `Answer:` field, or in their own words ("I don't know, what do you think?").
+
+1. **The question stays unanswered.** Do not record a choice, do not consolidate anything from it and do not write an audit entry. Never take the suggested option as chosen because the user asked for help.
+2. **Explain each option** (`A`, `B`, `C`...; not `H` or `X`), in the language of the intent:
+   - **what it means** in this project: which flows, screens, code or costs change with it;
+   - **pros**;
+   - **cons**, including what it costs to change later when the door is one-way.
+
+   Then say why `A` is the suggested one and in which situation you would pick each of the others. If a reasonable alternative is not among the options, say so: it is what `X` is for. Base everything on the project context and on the decisions already made; a generic comparison does not help the user decide.
+3. **Ask the same question again**, with the same options and the same letters. If the user picks `H` again, ask what is holding the decision back instead of repeating the explanation.
+
+```markdown
+Q3 - Help to decide
+
+A. [Option A]
+- What it means: [what changes in this project]
+- Pros: [..]
+- Cons: [..]
+
+B. [Option B]
+- What it means: [..]
+- Pros: [..]
+- Cons: [..]
+
+Why A is suggested: [reason, and when B would be the better choice]
+```
+
+In a round file, write this block right below the question, leave `Answer:` empty and tell the user it is there. The other answers of the file are kept, and the round is consolidated once the questions that asked for help are answered or left open. For a question asked in the conversation, the explanation goes in the conversation.
+
+In `AUDIT.md`, `H` is not listed among the options and the request for help is not an entry: the entry is the answer the user gives afterwards.
+
 ## Reading the answers
 
 - Letter: the corresponding option.
+- `H`: not an answer. Follow **Help me decide**.
 - Free text: it is the answer, even if it comes with a letter. In `AUDIT.md`, it goes in the `Input` field.
 - Empty: unanswered question. Ask once whether the user wants to answer or leave it open; do not insist.
 - An answer that admits more than one reading: it is an ambiguity and follows `conflicts.md`.

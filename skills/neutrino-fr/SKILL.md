@@ -28,7 +28,7 @@ For each flow, ask what the code will need to decide:
 - **Limits:** maximum quantities, pagination, sizes, expiry times.
 - **Concurrency:** two actions at the same time on the same data, the same request repeated.
 
-Progression (`loop.md`): main flow, alternatives, errors and exceptions, limits and concurrency. Use the assumptions and open items from Ideation as questions in the first rounds.
+Progression (`loop.md`): main flow, alternatives, errors and exceptions, limits and concurrency. Use the assumptions and open items from Ideation, and what its **For later phases** section addressed to this phase, as questions in the first rounds.
 
 Round files: `fr/question-fr-NN.md`.
 
@@ -69,7 +69,7 @@ Then show the confidence and the recommendation, as described in "Confidence" an
 - each `FR-n` has error cases, or the user said it has none: 1 point per requirement;
 - each `FR-n` has a priority the user confirmed: 1 point per requirement;
 - each focus category (validations, permissions, states, business rules, error messages, limits, concurrency) was discussed for each flow, or marked as not applicable to it: 1 point per category and flow;
-- each assumption and open item inherited from Ideation was turned into a question: 1 point each.
+- each assumption and open item inherited from Ideation, and each note it left for this phase, was turned into a question: 1 point each.
 
 Suggest another round while any of these is open, following the progression: a flow whose main path is covered still has alternatives, errors, limits and concurrency to go through. Recommend moving on when every flow has requirements with acceptance criteria, the requirements have error cases, the focus categories were gone through and you have no question left that would change `FR.md`.
 
