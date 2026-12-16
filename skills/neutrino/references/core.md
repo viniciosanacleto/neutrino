@@ -125,4 +125,4 @@ Get the time from the machine clock (`date "+%Y-%m-%d %H:%M:%S"`), in the local 
 
 ## Language
 
-Write the intent's documents in the language the user is using in the conversation. File names, folder names, IDs and template field names are not translated.
+Write the intent's documents in the language the user is using in the conversation. File names, folder names, IDs and template field names are not translated. In a question, the option letters are fixed and the option texts, including `Help me decide.` and `Other option. Describe.`, follow the language of the intent (`questions.md`).

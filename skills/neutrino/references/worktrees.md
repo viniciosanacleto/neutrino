@@ -22,6 +22,7 @@ Door Type: Two-way
 Options:
 A. (Suggested) New worktree in `.neutrino/worktrees/NNN-slug`
 B. Common branch in the current directory
+H. Help me decide.
 X. Other option. Describe.
 
 Answer:

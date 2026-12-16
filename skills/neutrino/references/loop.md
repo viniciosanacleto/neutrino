@@ -76,6 +76,7 @@ Limits, so that pushing does not become insisting:
 - Suggest once per round. If the user chooses to move on, move on: what was still open goes to **Open items**, and the phase ends with the confidence it has.
 - Never ask a question whose answer is already on disk to fill a round, and never reword an answered question to ask it again.
 - A round with fewer questions is fine. Do not pad it to reach a number.
+H. Help me decide.
 
 ## Ending in the middle of a round
 

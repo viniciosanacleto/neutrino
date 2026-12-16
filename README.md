@@ -193,6 +193,7 @@ In harnesses without commands, ask in plain text: "neutrino resume".
 
 - Rounds of **up to 3 questions** are asked in the conversation.
 - Rounds with **more than 3 questions** arrive in a file, for example `.neutrino/intents/001-social-login/fr/question-fr-02.md`. Fill in the `Answer:` field of each question with the option letter or free text, and tell the agent when you are done.
+- Every question has the option **H. Help me decide**, written in your language. Choose it (or write `H` in the `Answer:` field) and the agent explains each option in more detail, with pros and cons, and asks the question again. Nothing is decided until you answer.
 - Option **A** is always the one the agent suggests. The **Door Type** tells you whether the decision is hard to reverse (one-way) or easy (two-way).
 - At the end of each round, the agent shows what is covered and a **confidence level**, a percentage and a level (Low, Medium or High) based on how many of the phase's points are covered, with the list of what is still open:
 

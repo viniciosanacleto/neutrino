@@ -239,6 +239,7 @@ Options:
 A. (Suggested) [Option recommended by the agent]
 B. [Option B]
 C. [Option C]
+H. Help me decide.
 X. Other option. Describe.
 
 Answer:
@@ -247,6 +248,8 @@ Answer:
 Template rules:
 
 - Option A is always the one suggested by the agent.
+- `H. Help me decide.` is always present. It is not an answer: the agent explains each option in more detail (what it means in the project, pros and cons), says why A is the suggested one, and asks the same question again. Nothing is recorded as decided until the user answers.
+- The option letters are fixed; the option texts, including `Help me decide.` and `Other option. Describe.`, are written in the language of the intent.
 - The `Answer:` field is left empty for the user to fill in with the letter or with free text.
 - A question may accept multiple choices; in that case, the wording says so explicitly.
 

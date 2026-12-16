@@ -31,10 +31,11 @@ No task starts before the user confirms. The plan approval says the plan is righ
    A. (Suggested) Start in parallel, wave by wave, following `plan/DEPEND.md`
    B. Start sequentially, one task at a time
    C. Not now
+   H. Help me decide.
    X. Other option. Describe.
    ```
 
-   The context says what each mode costs: parallel finishes sooner and uses more subagents at once; sequential is slower and simpler to follow. When parallel execution is not possible, do not offer it: the options are `A. (Suggested) Start Construction` (sequential), `B. Not now` and `X`, and the context says in one sentence why (the harness has no isolated workspaces, or every wave has a single task).
+   The context says what each mode costs: parallel finishes sooner and uses more subagents at once; sequential is slower and simpler to follow. When parallel execution is not possible, do not offer it: the options are `A. (Suggested) Start Construction` (sequential), `B. Not now`, `H` and `X`, and the context says in one sentence why (the harness has no isolated workspaces, or every wave has a single task).
 
 4. **Record** the answer in `AUDIT.md` (`Actor: User`, `Artifact: plan/PROGRESS.md`), with the task count and the mode in `Choice`.
 5. Depending on the answer:

@@ -5,7 +5,7 @@
 | Skills (`.claude/skills/`) | The package's nine skills. The `neutrino` skill is also the command: `/neutrino new`, `/neutrino resume`, `/neutrino status`, `/neutrino reopen`. |
 | Subagents (`.claude/agents/`) | The four roles, with the `neutrino-` prefix so they do not collide with the project's subagents. |
 | Hooks (`.claude/settings.json`) | The out-audit hook: when a turn changes project files outside an intent branch, the agent records the change in `.neutrino/out-audit/` and updates `.neutrino/context/` if needed. |
-| `AskUserQuestion` | Rounds of up to 3 questions. |
+| `AskUserQuestion` | Rounds of up to 3 questions. It takes up to 4 options per question, and "Help me decide" is one of them; a question with more is written as text. |
 | `git worktree` and `EnterWorktree` | One worktree per intent, in `.neutrino/worktrees/NNN-slug`, when the user chooses that workspace during Initiation. The worktree is created with `git worktree add` and the session moves into it with `EnterWorktree` (`path`). |
 | Subagents in isolated worktrees | Optional parallelism during Construction. Claude Code creates one worktree per task in `.claude/worktrees/` and keeps it when the subagent changed something, so the `neutrino-build` skill removes each one, with its branch, once the task is integrated. |
 | Authenticated `gh` | Opening the PR at Closing. |
