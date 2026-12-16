@@ -43,6 +43,10 @@
 
 - [unanswered question] (Q[n], `question-ideation-NN.md`)
 
+## For later phases
+
+- [point that came up here and belongs to another phase] → [phase that will take it]
+
 ## Accepted conflicts
 
 - [ID] × [ID]: [summary of the conflict]

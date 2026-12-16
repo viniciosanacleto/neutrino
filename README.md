@@ -204,7 +204,8 @@ In harnesses without commands, ask in plain text: "neutrino resume".
   - concurrency not discussed in F-2
   ```
 
-- While the agent sees questions that would still change the document, it **suggests another round** and says what that round would cover. It recommends moving on only when it has nothing relevant left to ask.
+- What belongs to a later phase does not lower the confidence: it is listed apart, as noted for that phase.
+- While the agent sees questions that would still change the document, it **suggests another round** and says what that round would cover. If you choose another round, the agent asks the questions for what is still open; it does not ask you what to cover. It recommends moving on only when it has nothing relevant left to ask.
 - The decision is yours, and you can end a phase at any time: unanswered questions are recorded as open items, and the phase keeps the confidence it ended with in `STATE.md`.
 
 ### During Construction
