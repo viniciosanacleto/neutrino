@@ -8,6 +8,19 @@ Versions follow the `<major>.<minor>.<fix>` format:
 - **minor**: new features that keep compatibility (new skills, agents, phases or options).
 - **fix**: corrections that do not change behavior on purpose (bugs, typos, documentation).
 
+## [1.4.0] - 2026-12-16
+
+### Added
+
+- "Help me decide": every question has a new option, `H. Help me decide.`, right before `X`. When the user chooses it, the agent explains each option in more detail (what it means in the project, pros and cons), says why the suggested one is suggested and asks the same question again; nothing is recorded as decided until the user answers. The option text is written in the language of the intent, and so are `(Suggested)` and `Other option. Describe.`; the letters are fixed. Rules in "Help me decide" in `skills/neutrino/references/questions.md`. ([#10](https://github.com/viniciosanacleto/neutrino/issues/10))
+- `IDEATION.md`, `FR.md` and `NFR.md` have a new `For later phases` section, for what comes up in a phase and belongs to another one. Documents without it keep working.
+
+### Fixed
+
+- Confidence no longer counts what belongs to a later phase. Those items are noted in `For later phases`, shown apart from what is still open and taken up as questions by the phase they belong to. The list of what is still open holds only what a round of the current phase can settle, so the percentage, the list and the recommendation agree: with nothing open, the confidence is 100%. ([#7](https://github.com/viniciosanacleto/neutrino/issues/7))
+- Choosing another round starts it: the agent asks the questions for what is still open instead of asking the user which point to improve. The option always says what the round would cover. ([#7](https://github.com/viniciosanacleto/neutrino/issues/7))
+- Parallel construction no longer leaves task workspaces behind. The harness keeps the worktree of a subagent that changed something (in Claude Code, under `.claude/worktrees/`), and the `task-builder` always does, so they piled up after every batch. Construction now notes the path and the branch of each task workspace and removes both as soon as the task is integrated, discarded or blocked. The ones left by an interrupted session are listed when the intent is resumed and at Closing, and removed if the user accepts. Rules in "Task workspaces during Construction" in `skills/neutrino/references/worktrees.md`. ([#8](https://github.com/viniciosanacleto/neutrino/issues/8))
+
 ## [1.3.0] - 2026-12-10
 
 ### Added
@@ -61,7 +74,8 @@ First release.
 - Installers for Claude Code (per project or `--global`) and for harnesses that read an `AGENTS.md`.
 - README with installation and usage instructions for new (greenfield) and existing (brownfield) projects.
 
-[1.3.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.2.0...HEAD
+[1.4.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/viniciosanacleto/neutrino/releases/tag/v1.0.0
