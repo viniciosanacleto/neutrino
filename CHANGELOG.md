@@ -8,6 +8,12 @@ Versions follow the `<major>.<minor>.<fix>` format:
 - **minor**: new features that keep compatibility (new skills, agents, phases or options).
 - **fix**: corrections that do not change behavior on purpose (bugs, typos, documentation).
 
+## [1.3.1] - 2026-12-16
+
+### Fixed
+
+- Parallel construction no longer leaves task workspaces behind. The harness keeps the worktree of a subagent that changed something (in Claude Code, under `.claude/worktrees/`), and the `task-builder` always does, so they piled up after every batch. Construction now notes the path and the branch of each task workspace and removes both as soon as the task is integrated, discarded or blocked. The ones left by an interrupted session are listed when the intent is resumed and at Closing, and removed if the user accepts. Rules in "Task workspaces during Construction" in `skills/neutrino/references/worktrees.md`. ([#8](https://github.com/viniciosanacleto/neutrino/issues/8))
+
 ## [1.3.0] - 2026-12-10
 
 ### Added
@@ -61,7 +67,8 @@ First release.
 - Installers for Claude Code (per project or `--global`) and for harnesses that read an `AGENTS.md`.
 - README with installation and usage instructions for new (greenfield) and existing (brownfield) projects.
 
-[1.3.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.2.0...HEAD
+[1.3.1]: https://github.com/viniciosanacleto/neutrino/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/viniciosanacleto/neutrino/releases/tag/v1.0.0
