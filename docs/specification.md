@@ -201,7 +201,7 @@ Implements the tasks, one by one, in topological order. After the user confirms 
   5. The reviewer agent checks the result against the task's acceptance criteria.
   6. Marks the task as Done in `PROGRESS.md` and makes a commit following Conventional Commits (code, tests and `PROGRESS.md` in the same commit).
 - **Blocking:** if the gates fail three times in a row, or if the task depends on something ambiguous in the documents, the agent marks the task as Blocked with the reason, carries on with the tasks that do not depend on it and asks the user when there is nothing left to do. It never invents a requirement.
-- **Parallelism:** chosen by the user at the Construction gate. It is offered when the harness supports subagents with isolated workspaces and at least one wave of `DEPEND.md` has more than one task. In parallel mode the tasks of a wave are implemented at the same time, each in its own temporary workspace, and integrated one at a time in `T-n` order, with gates, review and one commit per task. Without that support, or when the user prefers, execution is sequential.
+- **Parallelism:** chosen by the user at the Construction gate. It is offered when the harness supports subagents with isolated workspaces and at least one wave of `DEPEND.md` has more than one task. In parallel mode the tasks of a wave are implemented at the same time, each in its own temporary workspace, and integrated one at a time in `T-n` order, with gates, review and one commit per task. The agent removes each task workspace as soon as its task is integrated, discarded or blocked, so none is left when the phase ends. Without that support, or when the user prefers, execution is sequential.
 - **Resuming:** reads `STATE.md` and `PROGRESS.md`. A task In progress with no commit has its working tree inspected: the agent continues the work if it is consistent, or discards it and restarts the task.
 
 ### 8. Closing
@@ -508,6 +508,7 @@ Each intent has one branch, `neutrino/NNN-slug`, and one workspace where that br
 - A new worktree has only the versioned files. The agent installs the dependencies and asks before copying ignored local configuration into it.
 - The list of worktrees is read from `git worktree list`, never from a saved absolute path. When an intent is resumed where its worktree does not exist (another machine, or it was removed), the worktree is recreated from the branch.
 - The pull request is opened from the intent branch in both modes; no other branch is created. At Closing the agent asks whether to remove the worktree, and removes only the directory.
+- The task workspaces of parallel Construction are not intent worktrees: the harness creates them in its own folder (in Claude Code, `.claude/worktrees/`) and the agent removes them, with their branches, without asking. The ones left by an interrupted session are listed when the intent is resumed and at Closing, and removed if the user accepts.
 - Intents created before this choice existed have no `Workspace` field and are treated as branch mode.
 
 The rules the skills follow are in `skills/neutrino/references/worktrees.md`.

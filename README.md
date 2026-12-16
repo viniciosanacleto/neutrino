@@ -208,7 +208,7 @@ In harnesses without commands, ask in plain text: "neutrino resume".
 
 ### During Construction
 
-Construction opens with a **gate**: the agent tells you how many tasks the plan has, in how many waves, and asks for confirmation to start. When the harness supports isolated workspaces and some wave has more than one task, the same question offers two ways to start: **in parallel**, wave by wave, following the dependency graph in `plan/DEPEND.md`, or **sequentially**, one task at a time. Either way the result is one commit per task with the gates passing. You can answer "not now" and come back later with `/neutrino resume`.
+Construction opens with a **gate**: the agent tells you how many tasks the plan has, in how many waves, and asks for confirmation to start. When the harness supports isolated workspaces and some wave has more than one task, the same question offers two ways to start: **in parallel**, wave by wave, following the dependency graph in `plan/DEPEND.md`, or **sequentially**, one task at a time. Either way the result is one commit per task with the gates passing. In parallel mode each task is built in a temporary worktree of its own (in Claude Code, under `.claude/worktrees/`), which the agent removes once the task is integrated. You can answer "not now" and come back later with `/neutrino resume`.
 
 After the gate, Construction runs without intervention. For each task, the agent implements it, writes the tests (unit tests for backend, e2e for frontend), runs build, lint and the whole suite, goes through a review against the acceptance criteria, and makes a commit:
 

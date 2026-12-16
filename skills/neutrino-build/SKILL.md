@@ -104,13 +104,13 @@ It needs subagents with isolated workspaces (for example, git worktrees): each `
 For each batch (the eligible tasks of a wave):
 
 1. Mark every task of the batch as In progress in `PROGRESS.md` and list them all in **In progress now**. A batch with a single task follows the sequential cycle.
-2. Invoke one `task-builder` per task, at the same time, each in its own temporary workspace created from the intent branch's current commit. These task workspaces are separate from the intent's worktree and are discarded after integration.
-3. Integrate the results into the intent branch **one at a time**, in `T-n` order: apply the changes, run the full gates again, go through the `reviewer`, mark the task as Done in `PROGRESS.md` and make the task's commit. The other tasks of the batch stay In progress until their turn.
-4. If integrating a task conflicts with one already integrated, or the gates fail after integration, discard its result and redo the task sequentially, on top of the tasks already integrated. This counts as one attempt.
-5. A task whose builder reports a block is Blocked as in **Blocking**; the rest of the batch goes on.
-6. When the batch is integrated, choose the next one. A wave only starts after the tasks of the earlier waves it depends on are Done.
+2. Invoke one `task-builder` per task, at the same time, each in its own temporary workspace created from the intent branch's current commit. These task workspaces are separate from the intent's worktree. When each builder returns, note the path and the branch of its workspace: you are the one who removes it ("Task workspaces during Construction" in `worktrees.md`).
+3. Integrate the results into the intent branch **one at a time**, in `T-n` order: apply the changes, run the full gates again, go through the `reviewer`, mark the task as Done in `PROGRESS.md`, make the task's commit and remove the task's workspace. The other tasks of the batch stay In progress until their turn.
+4. If integrating a task conflicts with one already integrated, or the gates fail after integration, discard its result, remove its workspace and redo the task sequentially, on top of the tasks already integrated. This counts as one attempt.
+5. A task whose builder reports a block is Blocked as in **Blocking**, and its workspace is removed too; the rest of the batch goes on.
+6. When the batch is integrated, check that none of its workspaces is left (`git worktree list`) and choose the next one. A wave only starts after the tasks of the earlier waves it depends on are Done.
 
-The end result is the same as sequential execution: one commit per task, in `T-n` order within the wave, with gates passing on each.
+The end result is the same as sequential execution: one commit per task, in `T-n` order within the wave, with gates passing on each, and no task workspace left behind. In Claude Code the task workspaces are the worktrees in `.claude/worktrees/`, which the harness keeps whenever the builder changed something.
 
 If the isolated workspaces stop being available in the middle of the phase (another harness resumed the intent), say so, set **Mode** to `Sequential`, record it in the audit (`Actor: Agent`) and carry on.
 
@@ -122,8 +122,8 @@ Read `STATE.md` and `PROGRESS.md`. If the Construction gate is Pending, run it; 
 - **No commit and the working tree has changes:** inspect them against the task file. If the work is consistent (it compiles, it heads in the task's direction), continue from it, passing the builder what already exists. If it is inconsistent, discard it and restart the task. Record the decision in `AUDIT.md` (`Actor: Agent`).
 - **No commit and the working tree is clean:** restart the task.
 
-In parallel mode more than one task can be In progress. Apply the rules above to each one; the task workspaces of an interrupted batch are gone, so a task with no commit and nothing in the intent's working tree goes back to Pending and joins the next batch.
+In parallel mode more than one task can be In progress. Apply the rules above to each one. The task workspaces of an interrupted batch are not reused: a task with no commit and nothing in the intent's working tree goes back to Pending and joins the next batch. Those workspaces may still be on disk, so before the next batch look for them and ask the user whether to remove them, as "Leftovers" in `worktrees.md` describes.
 
 ## End of the phase
 
-The phase ends when all tasks are Done, or when the user decides to proceed to Closing with blocked tasks. Follow "Ending a phase" in `core.md` (the documentation commit is only needed if there is an uncommitted change in `.neutrino/`) and load `neutrino-close`.
+The phase ends when all tasks are Done, or when the user decides to proceed to Closing with blocked tasks. In parallel mode, check first that no task workspace is left. Follow "Ending a phase" in `core.md` (the documentation commit is only needed if there is an uncommitted change in `.neutrino/`) and load `neutrino-close`.

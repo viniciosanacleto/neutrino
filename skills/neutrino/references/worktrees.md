@@ -139,4 +139,42 @@ If the user declines, tell them the path and the command to remove it later.
 
 ## Task workspaces during Construction
 
-The isolated workspaces used for parallel tasks (`neutrino-build`, "Parallelism"), when the user chooses the parallel mode at the Construction gate, are a different thing: they are temporary, one per task, created from the intent branch's current commit and discarded after the task is integrated. They exist in both workspace modes and never replace the intent's worktree.
+The isolated workspaces used for parallel tasks (`neutrino-build`, "Parallelism"), when the user chooses the parallel mode at the Construction gate, are a different thing: they are temporary, one per task, created from the intent branch's current commit and removed as soon as the task has an outcome. They exist in both workspace modes and never replace the intent's worktree.
+
+The harness creates them where it keeps its own worktrees, not under `.neutrino/worktrees/`. In Claude Code, a subagent invoked with `isolation: "worktree"` gets a worktree in `.claude/worktrees/<name>` and a branch of its own. The harness removes by itself only a workspace where nothing changed. A `task-builder` always leaves changes and never commits, so its workspace stays on disk, and registered in git, until you remove it. **Removing it is your job, not the user's.**
+
+### Keeping track
+
+When a builder returns, note the path and the branch of its workspace: they come in the subagent's result. If the harness does not report them, compare `git worktree list --porcelain` taken before the batch with the one taken after it. Keep the list in the session; do not write it to the intent's documents.
+
+### Removing a task workspace
+
+Remove the workspace as soon as its task has an outcome, without asking and without waiting for the end of the batch or of the phase:
+
+- the result was integrated and the task's commit was made;
+- the result was discarded and the task will be redone sequentially;
+- the task was Blocked. If there is work worth reusing, save it first as the stash `neutrino T-n` in the intent's workspace, as "Blocking" in `neutrino-build` describes.
+
+```bash
+git worktree remove --force <path>
+git branch -D <branch>   # only the branch the harness created for that workspace
+```
+
+`--force` is needed, and it is right here only: what is uncommitted in a task workspace is the builder's work, which by then is already on the intent branch or was discarded on purpose. The intent's worktree is still never removed with `--force`.
+
+- Remove only the workspaces you created for this intent's tasks. Never the main checkout, an intent's worktree (anything under `.neutrino/worktrees/`) or a worktree you cannot trace to a task of the batch: the user may have other agents working in the same folder.
+- Delete only the workspace's own branch. Never a `neutrino/*` branch, the base branch or the branch of another worktree.
+- If git reports the worktree as locked, an agent may still be running in it: do not force a second time. Leave it and tell the user the path.
+- If the directory is already gone, `git worktree prune` clears the entry.
+
+After the last batch, and before the phase ends, check with `git worktree list` that none of your task workspaces is left.
+
+### Leftovers
+
+A session interrupted in the middle of a batch leaves its task workspaces behind, and the list you kept is gone with it. Look for them when resuming Construction in parallel mode and at Closing. A worktree in `git worktree list --porcelain` is a leftover candidate when all of these hold:
+
+- it is not the main checkout and is not under `.neutrino/worktrees/`;
+- its branch is not `neutrino/*`;
+- its `HEAD` is a commit of the intent branch (`git merge-base --is-ancestor <head> neutrino/NNN-slug`).
+
+Their content is not reused: an interrupted task is restarted (`neutrino-build`, "Resuming"). Because nothing proves that a candidate was created by this intent, show the list (path, branch, whether it has uncommitted changes) and ask the user once before removing them, as above. Record the removal in `AUDIT.md`. With no candidates, say nothing.

@@ -7,7 +7,7 @@
 | Hooks (`.claude/settings.json`) | The out-audit hook: when a turn changes project files outside an intent branch, the agent records the change in `.neutrino/out-audit/` and updates `.neutrino/context/` if needed. |
 | `AskUserQuestion` | Rounds of up to 3 questions. |
 | `git worktree` and `EnterWorktree` | One worktree per intent, in `.neutrino/worktrees/NNN-slug`, when the user chooses that workspace during Initiation. The worktree is created with `git worktree add` and the session moves into it with `EnterWorktree` (`path`). |
-| Subagents in isolated worktrees | Optional parallelism during Construction. |
+| Subagents in isolated worktrees | Optional parallelism during Construction. Claude Code creates one worktree per task in `.claude/worktrees/` and keeps it when the subagent changed something, so the `neutrino-build` skill removes each one, with its branch, once the task is integrated. |
 | Authenticated `gh` | Opening the PR at Closing. |
 
 ## Installation
