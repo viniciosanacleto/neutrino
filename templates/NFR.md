@@ -41,6 +41,10 @@ Test tooling: [unit framework for backend], [e2e framework for frontend].
 
 - [unanswered question] (Q[n], `question-nfr-NN.md`)
 
+## For later phases
+
+- [point that came up here and belongs to another phase] → [phase that will take it]
+
 ## Accepted conflicts
 
 - [ID] × [ID]: [summary of the conflict]

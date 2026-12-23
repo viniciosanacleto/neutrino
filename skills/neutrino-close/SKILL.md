@@ -64,9 +64,11 @@ The pull request always comes from the intent branch itself, in worktree mode to
 
 Title in Conventional Commits (`feat(auth): social login`). Body: what was delivered, the summarized coverage matrix, the pending items, the backlog entries added and the path of `SUMMARY.md`.
 
-### 8. Worktree
+### 8. Worktrees
 
-Only when the intent's workspace is a worktree. Ask the user whether to remove it now, and follow "Removing the worktree" in `worktrees.md`: remove only if they accept and it has no uncommitted changes, never with `--force`. The branch and its commits stay; only the directory goes away. If they decline, or if they may still need it (review fixes on the PR), keep it and tell them the path and the command to remove it later.
+**Task workspaces.** When `Mode` in `plan/PROGRESS.md` is `Parallel`, in either workspace mode, look for task workspaces left over from Construction and ask the user whether to remove them, as "Leftovers" in `worktrees.md` describes. With none, say nothing.
+
+**The intent's worktree.** Only when the intent's workspace is a worktree. Ask the user whether to remove it now, and follow "Removing the worktree" in `worktrees.md`: remove only if they accept and it has no uncommitted changes, never with `--force`. The branch and its commits stay; only the directory goes away. If they decline, or if they may still need it (review fixes on the PR), keep it and tell them the path and the command to remove it later.
 
 ## Output
 

@@ -55,7 +55,7 @@ Round files: `nfr/question-nfr-NN.md`.
 - **Requirements** `NFR-n`: verifiable statements ("The search endpoint must respond within 300 ms at p95 with 10 thousand records"), with the category and the related `FR-n` when there are any;
 - **Gates:** build, lint and test commands;
 - **Decision log:** for each technical decision, what was decided, alternatives considered, reason and door type;
-- **Open items** and **Accepted conflicts**.
+- **Open items**, **For later phases** (`loop.md`, "Confidence") and **Accepted conflicts**.
 
 An NFR must be verifiable like an FR. "The system must be fast" is not a requirement; it becomes a question.
 
