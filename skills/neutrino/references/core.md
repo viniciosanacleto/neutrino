@@ -4,7 +4,7 @@ Every Neutrino skill reads this file before acting. It gathers what applies to a
 
 ## Principles
 
-- **The user is always in control.** You suggest, the user decides. They can end any round, move on, or reopen a phase at any time.
+- **The user is always in control.** You suggest, the user decides. They can end any round, move on, or reopen a phase at any time. They can also stop answering and have the rest of a phase answered with the suggested options (`loop.md`).
 - **Adaptable depth.** Not every intent goes through every phase. The planned phases are in `STATE.md`.
 - **Everything is resumable.** State lives in `.neutrino/` and in git, never in the conversation's memory. Another agent, in another harness, must be able to continue with only what is on disk.
 - **Everything is traceable.** Every decision goes to `AUDIT.md`, and every requirement has an ID that links flow, requirement, screen, task, commit and test.
@@ -93,7 +93,7 @@ When the user decides to move on, do this in order:
 1. Confirm that the phase document is consolidated, with the **Open items** listed.
 2. Add to `.neutrino/BACKLOG.md` what the phase decided to leave out, if anything (see `backlog.md`).
 3. Record the advance in `AUDIT.md` (see `audit.md`).
-4. Update `STATE.md`: phase done, next planned phase as current, round `-`. A loop phase keeps in its row the confidence it ended with (`loop.md`).
+4. Update `STATE.md`: phase done, next planned phase as current, round `-`, **Answers** `User`. A loop phase keeps in its row the confidence it ended with (`loop.md`).
 5. Commit the documentation: `docs(neutrino): <what the phase produced>` (see `commits.md`), including `.neutrino/BACKLOG.md` if it changed.
 6. Tell the user, in one or two sentences, what the phase produced, which backlog entries were added and which phase is next. Load the next phase's skill (through the harness's skill mechanism or by reading its `SKILL.md`) and carry on.
 

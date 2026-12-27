@@ -114,5 +114,6 @@ In `AUDIT.md`, `H` is not listed among the options and the request for help is n
 - Letter: the corresponding option.
 - `H`: not an answer. Follow **Help me decide**.
 - Free text: it is the answer, even if it comes with a letter. In `AUDIT.md`, it goes in the `Input` field.
-- Empty: unanswered question. Ask once whether the user wants to answer or leave it open; do not insist.
+- Empty: unanswered question. Ask once whether the user wants to answer it, have it answered with the suggested option or leave it open; do not insist. If the user already chose to move on, it gets the suggested option (`loop.md`, "Moving on with suggested answers").
+- `A (suggested, answered by the agent)`: an answer you wrote for the user after they chose to move on. Never write it on your own initiative.
 - An answer that admits more than one reading: it is an ambiguity and follows `conflicts.md`.

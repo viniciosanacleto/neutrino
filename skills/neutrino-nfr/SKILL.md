@@ -55,7 +55,7 @@ Round files: `nfr/question-nfr-NN.md`.
 - **Requirements** `NFR-n`: verifiable statements ("The search endpoint must respond within 300 ms at p95 with 10 thousand records"), with the category and the related `FR-n` when there are any;
 - **Gates:** build, lint and test commands;
 - **Decision log:** for each technical decision, what was decided, alternatives considered, reason and door type;
-- **Open items**, **For later phases** (`loop.md`, "Confidence") and **Accepted conflicts**.
+- **Open items**, **Answered by suggestion** (`loop.md`, "Moving on with suggested answers"), **For later phases** (`loop.md`, "Confidence") and **Accepted conflicts**.
 
 An NFR must be verifiable like an FR. "The system must be fast" is not a requirement; it becomes a question.
 
@@ -78,7 +78,7 @@ Then show the confidence and the recommendation, as described in "Confidence" an
 - each `NFR-n` is verifiable (it has a number, a tool or a condition that can be checked): 1 point per requirement;
 - each decision in the log has the alternatives considered and the reason: 1 point per decision.
 
-Suggest another round while any of these is open. One-way decisions come first: do not recommend moving on with one of them undecided. Recommend moving on when the topics are decided or inherited, the gates are defined and you have no question left that would change `NFR.md`. In reduced mode with nothing technical to change, the phase can reach 100% without a round: say so and propose moving on.
+Suggest another round while any of these is open. One-way decisions come first: do not recommend moving on with one of them undecided. If the user moves on anyway, the one-way decisions you answer by suggestion head the summary. Recommend moving on when the topics are decided or inherited, the gates are defined and you have no question left that would change `NFR.md`. In reduced mode with nothing technical to change, the phase can reach 100% without a round: say so and propose moving on.
 
 ## Ending
 

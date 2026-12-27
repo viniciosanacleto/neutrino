@@ -53,7 +53,7 @@ Example chain: `F-2` → `FR-5` → `M-3` → `T-4` → commit `feat(auth): ...`
 
 ### Intent state
 
-Each intent has a `STATE.md` with the current phase, the current round, the profile, the planned phases and the skipped ones, and the confidence of each loop phase. It is the first thing the agent reads when resuming. Every phase or round change updates this file before anything else.
+Each intent has a `STATE.md` with the current phase, the current round, who is answering the rounds (the user or the suggested options), the profile, the planned phases and the skipped ones, and the confidence of each loop phase. It is the first thing the agent reads when resuming. Every phase or round change updates this file before anything else.
 
 ## Phase map
 
@@ -85,13 +85,17 @@ Ideation, Functional Requirements, Non-Functional Requirements and Refined Mocku
 3. The user answers.
 4. The agent checks whether the answers conflict with earlier decisions (see "Conflicts between decisions"), then consolidates the answers into the phase document **at the end of every round** and records the decisions in the audit.
 5. The agent shows a coverage summary (for example: "F-1 to F-3 covered; F-4 has no error cases"), a confidence level with what is still open, and a recommendation: another round or move on.
-6. The user decides: another round, move on to the next phase, or end the phase in the middle of a round. The decision is always theirs.
+6. The user decides: another round, move on to the next phase, or stop. The decision is always theirs, and it can be made at any time, including in the middle of a round.
 
-Rounds evolve from the most common cases to the edge cases: main flow, then alternatives, then errors and exceptions, then limits and concurrency. Questions left unanswered when the user ends the phase go into the document as **Open items**.
+Rounds evolve from the most common cases to the edge cases: main flow, then alternatives, then errors and exceptions, then limits and concurrency. 
 
 **Confidence.** At the end of every round the agent says how much of what the phase should cover is covered: `Confidence: 70% (Medium) — 14 of 20 points covered`, followed by the list of what is still open. Each loop phase defines its confidence points (for example, in Functional Requirements: each flow has a requirement, each requirement has acceptance criteria and error cases, each focus category was discussed for each flow). A point is covered when the document answers it with a decision of the user; each open item and each accepted conflict counts as a point not covered; points that do not apply are left out, and so is what belongs to a later phase, which is noted in the document's **For later phases** section and shown apart from what is still open. The list of what is still open holds only what a round of the current phase can settle, so with nothing open the confidence is 100%. The percentage is covered points over applicable points, and the level is Low below 50%, Medium from 50% to 79% and High from 80% up. The value is kept in the phase's row in `STATE.md`, goes to the audit when the phase ends, and is shown again with the plan in Pre-Construction. It measures the coverage of the questions, not the quality of the decisions.
 
-**Keep pushing.** While the agent can see questions that would still change the phase document (a point not covered, an open item, a step of the progression not reached, new points opened by the last answers), it suggests another round and says what that round would cover. Choosing another round starts it: the agent asks the questions for what is still open, without asking the user which point to improve. It recommends moving on only when nothing relevant is left to ask. It suggests once per round, stays within the focus of the phase and never repeats a question already answered; if the user chooses to move on, the phase ends with the confidence it has.
+**Keep pushing.** While the agent can see questions that would still change the phase document (a point not covered, an open item, a step of the progression not reached, new points opened by the last answers), it suggests another round and says what that round would cover. Choosing another round starts it: the agent asks the questions for what is still open, without asking the user which point to improve. It recommends moving on only when nothing relevant is left to ask. It suggests once per round, stays within the focus of the phase and never repeats a question already answered; if the user chooses to move on, it does not ask again.
+
+**Moving on with suggested answers.** The user can stop answering at any time. When they choose to move on while something is still open, the agent finishes the phase for them: it answers the unanswered questions of the current round with the suggested option and keeps generating rounds, answering each question the same way, until nothing is left open. The rounds are written to their files in full, so the user can review the alternatives. Each answer goes to the audit with `Actor: Agent`, marked as a suggested option taken at the user's request, and to the **Answered by suggestion** section of the phase document; such an answer covers its confidence point. The agent does not invent what only the user knows (those questions become open items) and comes back to the user only if no option agrees with the earlier decisions. At the end it shows what was decided this way, one-way decisions first, and moves on. The mode is recorded in the `Answers` field of `STATE.md` and ends with the phase. In the Mockup phase it never approves a screen.
+
+If the user asks to move on without anything being answered for them, the unanswered questions go into the document as **Open items**, and the phase ends with the confidence it has.
 
 ### Conflicts between decisions
 
@@ -516,7 +520,7 @@ Refs: T-4, FR-5, FR-6
 
 ### User control
 
-- The user can end any round and move on at any time.
+- The user can end any round and move on at any time, having the rest of the phase answered with the suggested options or leaving it open.
 - The user can reopen any earlier phase at any time.
 - The agent never invents a requirement: if information is missing during Construction, the task is blocked and the user is consulted.
 - The plan only becomes code after the user approves it and confirms the Construction gate.

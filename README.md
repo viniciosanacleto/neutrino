@@ -206,7 +206,8 @@ In harnesses without commands, ask in plain text: "neutrino resume".
 
 - What belongs to a later phase does not lower the confidence: it is listed apart, as noted for that phase.
 - While the agent sees questions that would still change the document, it **suggests another round** and says what that round would cover. If you choose another round, the agent asks the questions for what is still open; it does not ask you what to cover. It recommends moving on only when it has nothing relevant left to ask.
-- The decision is yours, and you can end a phase at any time: unanswered questions are recorded as open items, and the phase keeps the confidence it ended with in `STATE.md`.
+- The decision is yours, and you can **stop answering at any time**, even in the middle of a round. If you choose to move on while something is still open, the agent finishes the phase for you: it keeps generating the rounds and answers every remaining question with the suggested option, then shows what it decided, hard-to-reverse decisions first. Those answers are marked in the audit and listed in the document's **Answered by suggestion** section, and you can change any of them. What only you can answer is left as an open item.
+- If you would rather move on with nothing answered for you, say so: the unanswered questions are recorded as open items, and the phase keeps the confidence it ended with in `STATE.md`.
 
 ### During Construction
 
