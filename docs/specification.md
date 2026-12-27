@@ -248,10 +248,40 @@ Answer:
 Template rules:
 
 - Option A is always the one suggested by the agent.
-- `H. Help me decide.` is always present. It is not an answer: the agent explains each option in more detail (what it means in the project, pros and cons), says why A is the suggested one, and asks the same question again. Nothing is recorded as decided until the user answers.
+- `H. Help me decide.` is always present. It is not an answer: the agent explains the options in a fixed format (below) and asks the same question again. Nothing is recorded as decided until the user answers.
 - The option letters are fixed; the option texts, including `Help me decide.` and `Other option. Describe.`, are written in the language of the intent.
 - The `Answer:` field is left empty for the user to fill in with the letter or with free text.
 - A question may accept multiple choices; in that case, the wording says so explicitly.
+
+### Help me decide
+
+When the user chooses `H`, the agent answers in this format, with one block per option of the question, and then asks the question again:
+
+```markdown
+QUESTION: [The question being decided]
+
+CONTEXT: [What the question is about and which problem the decision solves]
+
+---
+
+A (suggested): [Option A]
+
+PROS: [Pros of option A]
+
+CONS: [Cons of option A]
+
+---
+
+B: [Option B]
+
+PROS: [Pros of option B]
+
+CONS: [Cons of option B]
+
+---
+```
+
+Pros and cons are about the project, not a generic comparison: what changes with the option and what it costs to reverse. The reason A is suggested goes in its pros. The labels are written in the language of the intent; the letters are fixed.
 
 ### Door Type
 
