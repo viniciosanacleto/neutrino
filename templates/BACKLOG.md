@@ -8,7 +8,7 @@
 ### B-[NNN]-1 [Short title]
 
 - **Status**: [Open | Taken by NNN-slug | Discarded]
-- **Type**: [Out of scope | Requirement left out | Abandoned task | Open item]
+- **Type**: [Out of scope | Requirement left out | Abandoned task | Open item | Package update]
 - **Origin**: [NNN-slug, phase, IDs involved (F-2, FR-7, T-5, Q3)]
 - **Added at**: [YYYY-MM-DD]
 - **Description**: [What was left out, in one or two sentences that make sense without reading the intent]

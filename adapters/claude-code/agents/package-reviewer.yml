@@ -1,0 +1,2 @@
+name: neutrino-package-reviewer
+description: The package-reviewer role of the Neutrino framework. Lists the third-party packages that have a newer stable version or a fix for a known vulnerability and, for the updates the user accepted, applies each one, runs the build, lint and test gates and commits it. Use only when the neutrino-build skill invokes this role.

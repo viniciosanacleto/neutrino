@@ -193,9 +193,10 @@ Turns all the documentation into a task plan ordered by dependency.
 
 ### 7. Construction (automatic)
 
-Implements the tasks, one by one, in topological order. After the user confirms the gate, it runs without user intervention unless something blocks.
+Implements the tasks, one by one, in topological order. It opens with an optional review of the third-party packages and a gate. After the user confirms the gate, it runs without user intervention unless something blocks.
 
 - **Branch:** one per intent, `neutrino/NNN-slug`, checked out in the intent's workspace (a worktree or the project directory). Every command of the phase runs there.
+- **Package review:** before any code is generated, the agent asks the user whether to review the project's third-party packages. If they accept, the `package-reviewer` agent lists the packages that have a newer stable version or a version that fixes a known vulnerability, with the advisory, the kind of change (patch, minor, major) and the risk. The user chooses which updates to apply. Each one is applied on its own and verified with build, lint and the whole test suite: the ones that pass get a `chore(deps): ...` commit, and the ones that fail are put back and reported, without the project's code being changed. Security updates that were not applied go to the backlog. The review is offered once per intent, is skipped when the project has no dependency manifest yet, and its outcome is kept in the `Execution` section of `PROGRESS.md`.
 - **Construction gate:** before the first task, the agent tells the user how many tasks will be built, in how many waves and how many start out blocked, and asks for confirmation to start. When parallel execution is possible (see Parallelism), the same question asks whether to build in parallel or sequentially. The answer goes to the audit and to the `Execution` section of `PROGRESS.md` (gate and mode), so the gate is asked once per plan. If the user answers "not now", the intent stays at the gate and `resume` comes back to it.
 - **Cycle of each task:**
   1. Marks the task as In progress in `PROGRESS.md`.
@@ -298,7 +299,7 @@ The door type is **informational only**: it helps the user calibrate how much at
 
 Every decision made during the intent becomes an entry in the intent's `AUDIT.md`. The file is append-only: entries are never edited or deleted, and a correction becomes a new entry.
 
-**What creates an entry:** each answered question, the choice of profile and phases, the approval of screens and of the plan, each phase advance or reopening, each conflict between decisions that was detected and what the user chose to do, each blocked task, each backlog entry added or changed and each decision the agent made on its own during Construction.
+**What creates an entry:** each answered question, the choice of profile and phases, the approval of screens and of the plan, each phase advance or reopening, each conflict between decisions that was detected and what the user chose to do, each blocked task, each package update applied or not applied, each backlog entry added or changed and each decision the agent made on its own during Construction.
 
 **Format:** entries separated by a `---` line with a blank line before and after.
 
@@ -347,7 +348,7 @@ What the user decides to leave out is kept in `.neutrino/BACKLOG.md`, one file f
 ### B-003-1 [Short title]
 
 - **Status**: [Open | Taken by NNN-slug | Discarded]
-- **Type**: [Out of scope | Requirement left out | Abandoned task | Open item]
+- **Type**: [Out of scope | Requirement left out | Abandoned task | Open item | Package update]
 - **Origin**: [NNN-slug, phase, IDs involved (F-2, FR-7, T-5, Q3)]
 - **Added at**: [YYYY-MM-DD]
 - **Description**: [What was left out]
@@ -361,6 +362,7 @@ What the user decides to leave out is kept in `.neutrino/BACKLOG.md`, one file f
 | End of Ideation | Each item out of scope. |
 | End of any loop phase | What the user explicitly left for later in an answer. |
 | Plan approval | Each Should or Could `FR-n` that no task covers. |
+| Package review | Each security update that was not applied, because the user declined it or the gates failed. |
 | Closing | Blocked tasks the user gave up on, gaps accepted as pending and open items left behind. |
 
 **IDs:** `B-NNN-n`, with the number of the intent that added the entry and a sequence within it. Intents built in parallel, on different branches, never create the same ID. Entries are grouped under one heading per intent.
@@ -433,7 +435,7 @@ Folders for skipped phases are not created.
 | `refined-mockups/` | `M-n` screens in HTML and CSS, the navigation `index.html` and `REVIEW.md` with the feedback from each round. |
 | `plan/tasks/` | One file per `T-n` task. |
 | `plan/DEPEND.md` | Mermaid dependency graph and the waves of tasks that can run in parallel. |
-| `plan/PROGRESS.md` | The gates, whether the Construction gate was confirmed and the execution mode (sequential or parallel), the status of each task (Pending, In progress, Done, Blocked), what is in progress now and the reason for each block. |
+| `plan/PROGRESS.md` | The gates, the outcome of the package review, whether the Construction gate was confirmed and the execution mode (sequential or parallel), the status of each task (Pending, In progress, Done, Blocked), what is in progress now and the reason for each block. |
 
 ## Skill and agent architecture
 
@@ -452,10 +454,11 @@ The rule for dividing: **what talks to the user is a skill**, run in the main co
 | `neutrino-nfr` | Skill | Non-Functional Requirements loop. |
 | `neutrino-mockup` | Skill | Refined Mockup loop. |
 | `neutrino-plan` | Skill | Pre-Construction: invokes the planner and walks through the plan approval. |
-| `neutrino-build` | Skill | Construction: walks the graph, invokes builder and reviewer per task, makes commits. |
+| `neutrino-build` | Skill | Construction: offers the package review, walks the graph, invokes builder and reviewer per task, makes commits. |
 | `neutrino-close` | Skill | Closing: coverage, context, summary and PR. |
 | `codebase-analyzer` | Agent | Creates and updates `.neutrino/context/`. |
 | `planner` | Agent | Generates tasks, `DEPEND.md` and `PROGRESS.md`. |
+| `package-reviewer` | Agent | Lists the third-party packages with a newer stable version or a security fix and applies the updates the user accepted, verifying each with the gates. |
 | `task-builder` | Agent | Implements one task with its tests and runs the gates. |
 | `reviewer` | Agent | Checks a task against the acceptance criteria and the requirements before the commit. |
 
@@ -509,7 +512,7 @@ Refs: T-4, FR-5, FR-6
 - **Scope:** the affected module or domain (`auth`, `billing`, `user`).
 - **`Refs` footer:** mandatory, with the task and the requirements covered. It is what lets you find each task's commit with `git log --grep "T-4"`.
 - **Breaking change:** `!` after the type and a `BREAKING CHANGE:` footer describing the impact.
-- **One task, one commit.** Code, tests and the `PROGRESS.md` update go together. Changes only to Neutrino documentation, outside Construction, use `docs(neutrino): ...`.
+- **One task, one commit.** Code, tests and the `PROGRESS.md` update go together. The package review makes one `chore(deps): ...` commit per update. Changes only to Neutrino documentation, outside Construction, use `docs(neutrino): ...`.
 
 ### Tests
 

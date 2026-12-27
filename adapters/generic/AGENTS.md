@@ -22,8 +22,9 @@ When the user asks for `neutrino new <idea>`, `neutrino resume`, `neutrino statu
 Rules that always apply:
 
 - The `KIT` mentioned in the skills is `{{SKILLS_DIR}}/neutrino/` (with `references/`, `templates/` and `agents/`).
-- The agent roles (`codebase-analyzer`, `planner`, `task-builder`, `reviewer`) are in `{{SKILLS_DIR}}/neutrino/agents/`. If you have subagents, run each role in a subagent with that file as its prompt. If you do not, read the file and perform the role yourself.
+- The agent roles (`codebase-analyzer`, `planner`, `package-reviewer`, `task-builder`, `reviewer`) are in `{{SKILLS_DIR}}/neutrino/agents/`. If you have subagents, run each role in a subagent with that file as its prompt. If you do not, read the file and perform the role yourself.
 - Without native multiple-choice questions, ask the questions as text, in the format of `{{SKILLS_DIR}}/neutrino/references/questions.md`.
+- Before any code is generated, Construction offers a review of the third-party packages (newer stable versions and fixes for known vulnerabilities). It runs only if the user accepts, and no package is updated without their choice.
 - Construction starts with a gate that asks the user to confirm the start. With isolated workspaces, the gate also offers to build the tasks of each wave in parallel; without them, Construction is sequential.
 - An intent can be built in its own git worktree, `.neutrino/worktrees/NNN-slug`, so that several intents run at the same time; Initiation asks the user. The rules are in `{{SKILLS_DIR}}/neutrino/references/worktrees.md`. If you cannot change your working directory, use absolute paths under the worktree and `git -C <worktree>`.
 - Without remote repository access, Closing shows the PR text for the user to paste.

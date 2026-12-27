@@ -27,6 +27,18 @@ Create the OAuth callback and link the account to the existing user by email.
 Refs: T-4, FR-5, FR-6
 ```
 
+## Dependency commits (package review)
+
+The package review that opens Construction makes one commit per update that passed the gates, with the manifest and the lockfile only. Packages that have to move together go in the same commit. The footer cites the intent and, for a security fix, the advisories.
+
+```text
+chore(deps): update lodash from 4.17.20 to 4.17.21
+
+Fixes CVE-2021-23337 (command injection in template).
+
+Refs: 003-social-login, CVE-2021-23337
+```
+
 ## Documentation commits (outside Construction)
 
 Changes only in `.neutrino/` use `docs(neutrino): ...`, with the `Refs` footer when IDs are involved.
@@ -37,7 +49,7 @@ docs(neutrino): consolidate functional requirements for intent 003-social-login
 Refs: FR-1, FR-2, FR-3
 ```
 
-Moments that produce a documentation commit: the end of each phase, plan approval, a Construction gate the user answered with "not now", corrections coming from a reopening, a task block when there is nothing left to build, and Closing.
+Moments that produce a documentation commit: the end of each phase, plan approval, the record of a package review, a Construction gate the user answered with "not now", corrections coming from a reopening, a task block when there is nothing left to build, and Closing.
 
 ## Cautions
 

@@ -35,7 +35,7 @@ Read-only. Find the intents as in `resume` (step 1), reading the files of each o
 
 - intent, profile, workspace (worktree path or branch), current phase and round, and, in a loop phase, its confidence, what is still open and whether the rounds are being answered with the suggested options (`Answers` in `STATE.md`);
 - phases done, planned and skipped;
-- if there is a plan: whether the Construction gate was confirmed and in which mode (sequential or parallel), task count by status and the blocked ones with the reason (`plan/PROGRESS.md`);
+- if there is a plan: whether the package review was done, skipped or is still pending, whether the Construction gate was confirmed and in which mode (sequential or parallel), task count by status and the blocked ones with the reason (`plan/PROGRESS.md`);
 - open items and accepted conflicts, if any;
 - the next step.
 

@@ -16,7 +16,7 @@ An intent writes to the copy in its own workspace (in worktree mode, `<worktree>
 ### B-003-1 [Short title]
 
 - **Status**: [Open | Taken by NNN-slug | Discarded]
-- **Type**: [Out of scope | Requirement left out | Abandoned task | Open item]
+- **Type**: [Out of scope | Requirement left out | Abandoned task | Open item | Package update]
 - **Origin**: [NNN-slug, phase, IDs involved (F-2, FR-7, T-5, Q3)]
 - **Added at**: [YYYY-MM-DD]
 - **Description**: [What was left out, in one or two sentences that make sense without reading the intent]
@@ -37,6 +37,7 @@ Only what the **user decided** to leave out, or accepted leaving out. Do not add
 | End of Ideation | Each item of **Scope → Out** in `IDEATION.md`. | Out of scope |
 | Any round, in any phase | Something the user explicitly leaves for later in an answer ("not now", "in a next version"). Add it when the phase ends. | Out of scope |
 | Plan approval (Pre-Construction) | Each `FR-n` with Should or Could priority that no task covers. | Requirement left out |
+| Package review (Construction) | Each security update that was not applied: declined by the user, or put back because the gates failed. The description names the package, the versions and the advisory. | Package update |
 | Closing | Each blocked task the user gave up on, and each requirement not delivered because of it. | Abandoned task |
 | Closing | Each open item still unanswered that describes something to build or decide later. | Open item |
 

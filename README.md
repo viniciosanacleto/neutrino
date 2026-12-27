@@ -66,6 +66,7 @@ This creates, inside the project:
 ├── agents/
 │   ├── neutrino-codebase-analyzer.md
 │   ├── neutrino-planner.md
+│   ├── neutrino-package-reviewer.md
 │   ├── neutrino-task-builder.md
 │   └── neutrino-reviewer.md
 ├── hooks/
@@ -211,7 +212,17 @@ In harnesses without commands, ask in plain text: "neutrino resume".
 
 ### During Construction
 
-Construction opens with a **gate**: the agent tells you how many tasks the plan has, in how many waves, and asks for confirmation to start. When the harness supports isolated workspaces and some wave has more than one task, the same question offers two ways to start: **in parallel**, wave by wave, following the dependency graph in `plan/DEPEND.md`, or **sequentially**, one task at a time. Either way the result is one commit per task with the gates passing. In parallel mode each task is built in a temporary worktree of its own (in Claude Code, under `.claude/worktrees/`), which the agent removes once the task is integrated. You can answer "not now" and come back later with `/neutrino resume`.
+Before any code is written, the agent offers a **package review**: it asks whether you want the project's third-party packages checked. If you accept, it lists the ones that have a newer stable version or a version that fixes a known vulnerability (CVE), with the kind of change (patch, minor or major) and the risk, and asks which updates to apply. Each update you accept is applied on its own and verified with build, lint and the whole test suite. The ones that pass are committed:
+
+```text
+chore(deps): update lodash from 4.17.20 to 4.17.21
+
+Refs: 003-social-login, CVE-2021-23337
+```
+
+The ones that fail are put back and reported, and your code is never changed to make an update fit. Security updates that were not applied are kept in the [backlog](#future-backlog). You can skip the review, and it is not offered when the project has no dependencies yet.
+
+Then comes the Construction **gate**: the agent tells you how many tasks the plan has, in how many waves, and asks for confirmation to start. When the harness supports isolated workspaces and some wave has more than one task, the same question offers two ways to start: **in parallel**, wave by wave, following the dependency graph in `plan/DEPEND.md`, or **sequentially**, one task at a time. Either way the result is one commit per task with the gates passing. In parallel mode each task is built in a temporary worktree of its own (in Claude Code, under `.claude/worktrees/`), which the agent removes once the task is integrated. You can answer "not now" and come back later with `/neutrino resume`.
 
 After the gate, Construction runs without intervention. For each task, the agent implements it, writes the tests (unit tests for backend, e2e for frontend), runs build, lint and the whole suite, goes through a review against the acceptance criteria, and makes a commit:
 
@@ -250,7 +261,8 @@ What you decide to leave out is not lost. The agent records it in `.neutrino/BAC
 
 - the items you put **out of scope** during Ideation, and anything you leave "for later" in an answer;
 - the **Should** and **Could** requirements that did not enter the plan;
-- the **blocked tasks** you gave up on and the **open items** left at Closing.
+- the **blocked tasks** you gave up on and the **open items** left at Closing;
+- the **security updates** of third-party packages that were not applied in the package review.
 
 ```markdown
 ### B-001-2 Sign in with Apple
@@ -340,6 +352,7 @@ neutrino/
 | `neutrino-close` | Skill | Closing |
 | `codebase-analyzer` | Agent | Creates and updates `.neutrino/context/` |
 | `planner` | Agent | Generates tasks, `DEPEND.md` and `PROGRESS.md` |
+| `package-reviewer` | Agent | Lists the third-party packages with a newer stable version or a security fix and applies the updates you accept, verifying each with the gates |
 | `task-builder` | Agent | Implements one task with its tests and runs the gates |
 | `reviewer` | Agent | Checks a task against the acceptance criteria before the commit |
 

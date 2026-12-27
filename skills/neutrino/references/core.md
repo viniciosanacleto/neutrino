@@ -19,7 +19,7 @@ Every Neutrino skill reads this file before acting. It gathers what applies to a
 | --- | --- |
 | `KIT/references/` | Shared rules (this file, `loop.md`, `questions.md`, `conflicts.md`, `audit.md`, `commits.md`, `worktrees.md`, `backlog.md`) and `out-audit.md`, for changes made outside an intent. |
 | `KIT/templates/` | Document templates. Copy the structure; do not rename fields. |
-| `KIT/agents/` | The prompt for each agent role (`codebase-analyzer`, `planner`, `task-builder`, `reviewer`). |
+| `KIT/agents/` | The prompt for each agent role (`codebase-analyzer`, `planner`, `package-reviewer`, `task-builder`, `reviewer`). |
 
 ## Structure of `.neutrino/`
 
