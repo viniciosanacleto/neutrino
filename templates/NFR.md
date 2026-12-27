@@ -41,6 +41,12 @@ Test tooling: [unit framework for backend], [e2e framework for frontend].
 
 - [unanswered question] (Q[n], `question-nfr-NN.md`)
 
+## Answered by suggestion
+
+<!-- Questions the agent answered with the suggested option after the user chose to move on. -->
+
+- Q[n], `question-nfr-NN.md`: [decision] ([One-way | Two-way])
+
 ## For later phases
 
 - [point that came up here and belongs to another phase] → [phase that will take it]

@@ -58,31 +58,54 @@ The door type is **informational only**: it helps the user calibrate how much at
 `H` is a request for more information before answering. The user asks for it by choosing the option, by writing `H` in the `Answer:` field, or in their own words ("I don't know, what do you think?").
 
 1. **The question stays unanswered.** Do not record a choice, do not consolidate anything from it and do not write an audit entry. Never take the suggested option as chosen because the user asked for help.
-2. **Explain each option** (`A`, `B`, `C`...; not `H` or `X`), in the language of the intent:
-   - **what it means** in this project: which flows, screens, code or costs change with it;
-   - **pros**;
-   - **cons**, including what it costs to change later when the door is one-way.
+2. **Explain each option** (`A`, `B`, `C`...; not `H` or `X`) in the format below, in the language of the intent:
+   - `QUESTION` repeats the question, and `CONTEXT` says which problem the decision solves and what it affects in this project;
+   - one block per option, in the same order and with the same letters as the question, each with its `PROS` and its `CONS`;
+   - pros and cons are about this project: which flows, screens, code or costs change with the option, and what it costs to change later when the door is one-way. The reason `A` is the suggested one goes in its `PROS`, and the situation in which another option would be the better choice goes in that option's `PROS`.
 
-   Then say why `A` is the suggested one and in which situation you would pick each of the others. If a reasonable alternative is not among the options, say so: it is what `X` is for. Base everything on the project context and on the decisions already made; a generic comparison does not help the user decide.
+   If a reasonable alternative is not among the options, say so after the last block: it is what `X` is for. Base everything on the project context and on the decisions already made; a generic comparison does not help the user decide.
 3. **Ask the same question again**, with the same options and the same letters. If the user picks `H` again, ask what is holding the decision back instead of repeating the explanation.
 
 ```markdown
-Q3 - Help to decide
+QUESTION: [The question being decided]
 
-A. [Option A]
-- What it means: [what changes in this project]
-- Pros: [..]
-- Cons: [..]
+CONTEXT: [What the question is about and which problem the decision solves]
 
-B. [Option B]
-- What it means: [..]
-- Pros: [..]
-- Cons: [..]
+---
 
-Why A is suggested: [reason, and when B would be the better choice]
+A (suggested): [Option A]
+
+PROS: [Pros of option A]
+
+CONS: [Cons of option A]
+
+---
+
+B: [Option B]
+
+PROS: [Pros of option B]
+
+CONS: [Cons of option B]
+
+---
+
+C: [Option C]
+
+PROS: [Pros of option C]
+
+CONS: [Cons of option C]
+
+---
 ```
 
-In a round file, write this block right below the question, leave `Answer:` empty and tell the user it is there. The other answers of the file are kept, and the round is consolidated once the questions that asked for help are answered or left open. For a question asked in the conversation, the explanation goes in the conversation.
+Format rules:
+
+- The blocks are separated by a `---` line, with a blank line before and after, and there is one block for every option of the question.
+- `(suggested)` marks option `A` and no other.
+- When an option has more than one pro or con, write them as a list under the label.
+- The labels (`QUESTION`, `CONTEXT`, `(suggested)`, `PROS`, `CONS`) are written in the language of the intent, in upper case where the format has them so: in Portuguese, `PERGUNTA`, `CONTEXTO`, `(sugerida)`, `PRÓS` and `CONTRAS`. The letters are fixed.
+
+In a round file, write this block right below the question, between `<!-- help -->` and `<!-- /help -->` comment lines so that its `---` lines are not read as the separator between questions, leave `Answer:` empty and tell the user it is there. The other answers of the file are kept, and the round is consolidated once the questions that asked for help are answered or left open. For a question asked in the conversation, the explanation goes in the conversation.
 
 In `AUDIT.md`, `H` is not listed among the options and the request for help is not an entry: the entry is the answer the user gives afterwards.
 
@@ -91,5 +114,6 @@ In `AUDIT.md`, `H` is not listed among the options and the request for help is n
 - Letter: the corresponding option.
 - `H`: not an answer. Follow **Help me decide**.
 - Free text: it is the answer, even if it comes with a letter. In `AUDIT.md`, it goes in the `Input` field.
-- Empty: unanswered question. Ask once whether the user wants to answer or leave it open; do not insist.
+- Empty: unanswered question. Ask once whether the user wants to answer it, have it answered with the suggested option or leave it open; do not insist. If the user already chose to move on, it gets the suggested option (`loop.md`, "Moving on with suggested answers").
+- `A (suggested, answered by the agent)`: an answer you wrote for the user after they chose to move on. Never write it on your own initiative.
 - An answer that admits more than one reading: it is an ambiguity and follows `conflicts.md`.

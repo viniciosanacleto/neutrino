@@ -1,13 +1,13 @@
 ---
 name: neutrino-build
-description: Neutrino phase 7 (Construction). Walks the task graph in topological order and, for each T-n task, invokes the task-builder and the reviewer, runs the build, lint and test gates, updates PROGRESS.md and makes a Conventional Commits commit. Starts with a gate that tells the user how many tasks will be built and asks for confirmation and whether to build the tasks of each wave in parallel; after that it runs without user intervention unless something blocks. Use when the intent's STATE.md points to the Construction phase.
+description: Neutrino phase 7 (Construction). Walks the task graph in topological order and, for each T-n task, invokes the task-builder and the reviewer, runs the build, lint and test gates, updates PROGRESS.md and makes a Conventional Commits commit. Before any code is written it offers a review of the third-party packages by the package-reviewer. Starts with a gate that tells the user how many tasks will be built and asks for confirmation and whether to build the tasks of each wave in parallel; after that it runs without user intervention unless something blocks. Use when the intent's STATE.md points to the Construction phase.
 ---
 
 # Construction (automatic)
 
 Implements the tasks of the approved plan, one by one, in topological order. It starts with a gate, where the user confirms the start; after that it runs without user intervention unless something blocks. You are the conductor: the `task-builder` implements, the `reviewer` checks, and you take care of the state, `PROGRESS.md` and the commits.
 
-Read first, in `../neutrino/references/`: `core.md`, `worktrees.md`, `conflicts.md`, `audit.md`, `commits.md`.
+Read first, in `../neutrino/references/`: `core.md`, `worktrees.md`, `questions.md`, `conflicts.md`, `audit.md`, `commits.md`, `backlog.md`.
 
 ## Before starting
 
@@ -15,8 +15,56 @@ Read first, in `../neutrino/references/`: `core.md`, `worktrees.md`, `conflicts.
 2. Confirm that you are in the intent's workspace (`Workspace` in `STATE.md`): in worktree mode, the intent's worktree, with the environment prepared (`worktrees.md`); in both modes, on the branch `neutrino/NNN-slug`. Every command of this phase, yours and the subagents', runs there.
 3. Update `STATE.md` (Construction phase).
 4. Read `plan/DEPEND.md` and `plan/PROGRESS.md` and identify the gates (build, lint and test commands, at the top of `PROGRESS.md`).
-5. If the **Construction gate** in the `Execution` section of `PROGRESS.md` is Pending, run the gate below before touching any task.
-6. If a task is In progress, follow **Resuming** before picking a new one.
+5. If **Package review** in the `Execution` section of `PROGRESS.md` is Pending, follow **Package review** below. It comes before the gate, because no code is generated on top of packages the user was not asked about.
+6. If the **Construction gate** in the `Execution` section of `PROGRESS.md` is Pending, run the gate below before touching any task.
+7. If a task is In progress, follow **Resuming** before picking a new one.
+
+## Package review
+
+Before any code is generated, the user is offered a review of the project's third-party packages: which ones have a newer stable version, or a version that fixes a known vulnerability (CVE). It is offered once per intent, and it runs only if the user accepts.
+
+1. **Check whether it applies.** If the project has no dependency manifest (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml` and equivalents), as in an MVP whose first task still creates it, set **Package review** to `Not applicable`, tell the user in one line and go on to the gate.
+2. **Ask**, in the standard question format (`questions.md`), in the conversation. The context says what the review does (lists outdated and vulnerable packages, changes nothing before asking again) and that it needs network access.
+
+   ```markdown
+   Options:
+   A. (Suggested) Review the packages before building
+   B. Skip the review
+   H. Help me decide.
+   X. Other option. Describe.
+   ```
+
+   Record the answer in `AUDIT.md` (`Actor: User`, `Artifact: plan/PROGRESS.md`). **Skip:** set **Package review** to `Skipped` and go on to the gate.
+3. **Review.** Invoke the `package-reviewer` role in **report** mode, with the path of the project root (the intent's workspace) and of the intent folder: with subagents, the subagent (`neutrino-package-reviewer` in Claude Code); without subagents, read `../neutrino/agents/package-reviewer.md` and perform the role yourself. Nothing in the project changes in this mode.
+4. **Show the report** to the user: the security updates first, with the advisory and the severity, then the other updates, each with the current version, the target version, whether the change is patch, minor or major, and the risk; then what could not be checked. With nothing to update, say so, set **Package review** to `Done at <timestamp>` and go on to the gate.
+5. **Ask which updates to apply**, in the standard question format. Leave out the options that have nothing in them (with no vulnerability, there is no "security fixes only"):
+
+   ```markdown
+   Options:
+   A. (Suggested) The security fixes and the patch and minor updates
+   B. Only the security fixes
+   C. Everything, including the major updates
+   D. None
+   H. Help me decide.
+   X. Other option. Describe.
+   ```
+
+   The user can also name the packages. Updating is always the user's decision: never apply an update they did not accept, and never decide for them because an update is small. If the baseline gates fail, say that no update can be verified, do not offer to apply any, and take the failing gates to the user before the Construction gate: the tasks depend on them too.
+6. **Apply.** Invoke `package-reviewer` in **update** mode with the accepted list. It applies one update at a time, runs build, lint and the whole test suite after each, commits the ones that pass (`chore(deps): ...`, "Dependency commits" in `commits.md`) and puts back the ones that fail, without changing the project's code. An update is never kept with a failing gate.
+7. **Report the result** to the user: what was applied, with the commits, and what was not, with the gate that failed and what would have to change in the code.
+8. **Record:**
+   - one entry in `AUDIT.md` for the choice of step 5 (`Actor: User`) and one for each update applied or not applied (`Actor: Agent`, the package and the versions in `Choice`, the manifest in `Artifact`);
+   - the new versions in `.neutrino/context/STACK.md`, when it lists the package;
+   - in `.neutrino/BACKLOG.md` (`backlog.md`, type Package update), each security update that was not applied: the ones the user declined and the ones that failed the gates;
+   - **Package review** as `Done at <timestamp>` in `PROGRESS.md`.
+
+   Commit these with `docs(neutrino): record package review for intent NNN-slug`.
+
+If the session dies in the middle, **Package review** is still Pending: run the review again from step 3 without asking step 2 again when its answer is already in the audit. The updates already committed no longer show up in the report.
+
+An update that failed the gates does not block Construction. If a task of the plan depends on the newer version, say so when reporting: the plan has to be adjusted before the gate.
+
+A `PROGRESS.md` whose `Execution` section has no **Package review** field comes from an intent planned before the review existed: if any task is already In progress, Done or Blocked, treat it as `Skipped`; if all are Pending, add the field as Pending and offer the review.
 
 ## Construction gate
 
@@ -67,7 +115,7 @@ A task is **eligible** when it is Pending and its dependencies are all Done. Tas
    - **Rejected:** send the findings back to the builder and repeat from step 2. This counts as one attempt.
 6. **Finish.** Mark the task as Done in `PROGRESS.md`, clear **In progress now** and make **one commit** with code, tests and `PROGRESS.md` together, as described in `commits.md`, with the footer `Refs: T-n, FR-n...`.
 
-After each commit, choose the next task. Do not stop to ask for confirmation between tasks: the gate has already been confirmed.
+After each commit, choose the next task. Do not stop to ask for confirmation between tasks: the gate has already been confirmed. The package review is not offered again between tasks either.
 
 ## Decisions during Construction
 
@@ -117,7 +165,7 @@ If the isolated workspaces stop being available in the middle of the phase (anot
 
 ## Resuming
 
-Read `STATE.md` and `PROGRESS.md`. If the Construction gate is Pending, run it; a confirmed gate is not asked again. For a task In progress:
+Read `STATE.md` and `PROGRESS.md`. If the package review is Pending, offer it first (**Package review**). If the Construction gate is Pending, run it; a confirmed gate is not asked again. For a task In progress:
 
 - **A commit for it already exists** (`git log --grep "T-n"`): `PROGRESS.md` is out of date. Fix the status and carry on.
 - **No commit and the working tree has changes:** inspect them against the task file. If the work is consistent (it compiles, it heads in the task's direction), continue from it, passing the builder what already exists. If it is inconsistent, discard it and restart the task. Record the decision in `AUDIT.md` (`Actor: Agent`).

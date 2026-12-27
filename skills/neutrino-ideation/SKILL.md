@@ -38,6 +38,7 @@ Round files: `ideation/question-ideation-NN.md`.
 - **Scope:** in and out;
 - **Assumptions:** what is being taken as true;
 - **Open items:** unanswered questions;
+- **Answered by suggestion:** questions you answered with the suggested option after the user chose to move on (`loop.md`);
 - **For later phases:** what came up here and belongs to another phase, with the phase that will take it (`loop.md`, "Confidence");
 - **Accepted conflicts**, if any.
 

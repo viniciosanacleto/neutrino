@@ -3,7 +3,7 @@
 | Claude Code feature | How Neutrino uses it |
 | --- | --- |
 | Skills (`.claude/skills/`) | The package's nine skills. The `neutrino` skill is also the command: `/neutrino new`, `/neutrino resume`, `/neutrino status`, `/neutrino reopen`. |
-| Subagents (`.claude/agents/`) | The four roles, with the `neutrino-` prefix so they do not collide with the project's subagents. |
+| Subagents (`.claude/agents/`) | The five roles, with the `neutrino-` prefix so they do not collide with the project's subagents. |
 | Hooks (`.claude/settings.json`) | The out-audit hook: when a turn changes project files outside an intent branch, the agent records the change in `.neutrino/out-audit/` and updates `.neutrino/context/` if needed. |
 | `AskUserQuestion` | Rounds of up to 3 questions. It takes up to 4 options per question, and "Help me decide" is one of them; a question with more is written as text. |
 | `git worktree` and `EnterWorktree` | One worktree per intent, in `.neutrino/worktrees/NNN-slug`, when the user chooses that workspace during Initiation. The worktree is created with `git worktree add` and the session moves into it with `EnterWorktree` (`path`). |

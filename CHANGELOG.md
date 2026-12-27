@@ -8,6 +8,21 @@ Versions follow the `<major>.<minor>.<fix>` format:
 - **minor**: new features that keep compatibility (new skills, agents, phases or options).
 - **fix**: corrections that do not change behavior on purpose (bugs, typos, documentation).
 
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- Package review: before any code is generated, Construction asks whether to review the project's third-party packages. If the user accepts, the new `package-reviewer` agent lists the packages that have a newer stable version or a version that fixes a known vulnerability (CVE), with the kind of change and the risk, and the user chooses which updates to apply. Each update is applied on its own and verified with build, lint and the whole test suite: the ones that pass get a `chore(deps): ...` commit, and the ones that fail are put back and reported, without the project's code being changed. Security updates that were not applied go to the backlog, with the new type `Package update`. Rules in "Package review" in `skills/neutrino-build/SKILL.md`, role in `agents/package-reviewer.md`. ([#12](https://github.com/viniciosanacleto/neutrino/issues/12))
+- `PROGRESS.md` has a new `Package review` field in its `Execution` section. Intents planned before it keep working: one with tasks already started is treated as having skipped the review.
+- Moving on with suggested answers: the user can stop answering at any time, including in the middle of a round. When they choose to move on while something is still open, the agent keeps generating the rounds and answers every remaining question with the suggested option, until nothing is left open, then shows what it decided, one-way decisions first, and moves on. Those answers are marked in the round files and in the audit (`Actor: Agent`, at the user's request) and listed in a new `Answered by suggestion` section of `IDEATION.md`, `FR.md` and `NFR.md`. What only the user can answer stays an open item, and a screen is never approved this way. Rules in "Moving on with suggested answers" in `skills/neutrino/references/loop.md`. ([#13](https://github.com/viniciosanacleto/neutrino/issues/13))
+- `STATE.md` has a new `Answers` field, so an interrupted session resumes in the same mode. Intents without it keep working.
+
+### Changed
+
+- "Help me decide" answers in a fixed format: the question and its context, then one block per option with its pros and cons, the suggested one marked, separated by `---` lines. It replaces the "what it means, pros, cons" list and the closing "why A is suggested" line; the reason for the suggestion now goes in the pros of option A. ([#14](https://github.com/viniciosanacleto/neutrino/issues/14))
+- Moving on from a loop phase with something still open no longer leaves it as open items by default: the rest is answered with the suggested options. Leaving it open is still possible by asking for it.
+- The Claude Code installer adds a fifth subagent, `neutrino-package-reviewer`. Run the installer again to get it.
+
 ## [1.4.0] - 2026-12-16
 
 ### Added
@@ -74,7 +89,8 @@ First release.
 - Installers for Claude Code (per project or `--global`) and for harnesses that read an `AGENTS.md`.
 - README with installation and usage instructions for new (greenfield) and existing (brownfield) projects.
 
-[1.4.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.3.0...HEAD
+[1.5.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/viniciosanacleto/neutrino/compare/v1.0.0...v1.1.0

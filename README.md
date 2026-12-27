@@ -66,6 +66,7 @@ This creates, inside the project:
 ├── agents/
 │   ├── neutrino-codebase-analyzer.md
 │   ├── neutrino-planner.md
+│   ├── neutrino-package-reviewer.md
 │   ├── neutrino-task-builder.md
 │   └── neutrino-reviewer.md
 ├── hooks/
@@ -193,7 +194,7 @@ In harnesses without commands, ask in plain text: "neutrino resume".
 
 - Rounds of **up to 3 questions** are asked in the conversation.
 - Rounds with **more than 3 questions** arrive in a file, for example `.neutrino/intents/001-social-login/fr/question-fr-02.md`. Fill in the `Answer:` field of each question with the option letter or free text, and tell the agent when you are done.
-- Every question has the option **H. Help me decide**, written in your language. Choose it (or write `H` in the `Answer:` field) and the agent explains each option in more detail, with pros and cons, and asks the question again. Nothing is decided until you answer.
+- Every question has the option **H. Help me decide**, written in your language. Choose it (or write `H` in the `Answer:` field) and the agent restates the question and its context, lists the pros and cons of each option, one block per option, and asks the question again. Nothing is decided until you answer.
 - Option **A** is always the one the agent suggests. The **Door Type** tells you whether the decision is hard to reverse (one-way) or easy (two-way).
 - At the end of each round, the agent shows what is covered and a **confidence level**, a percentage and a level (Low, Medium or High) based on how many of the phase's points are covered, with the list of what is still open:
 
@@ -206,11 +207,22 @@ In harnesses without commands, ask in plain text: "neutrino resume".
 
 - What belongs to a later phase does not lower the confidence: it is listed apart, as noted for that phase.
 - While the agent sees questions that would still change the document, it **suggests another round** and says what that round would cover. If you choose another round, the agent asks the questions for what is still open; it does not ask you what to cover. It recommends moving on only when it has nothing relevant left to ask.
-- The decision is yours, and you can end a phase at any time: unanswered questions are recorded as open items, and the phase keeps the confidence it ended with in `STATE.md`.
+- The decision is yours, and you can **stop answering at any time**, even in the middle of a round. If you choose to move on while something is still open, the agent finishes the phase for you: it keeps generating the rounds and answers every remaining question with the suggested option, then shows what it decided, hard-to-reverse decisions first. Those answers are marked in the audit and listed in the document's **Answered by suggestion** section, and you can change any of them. What only you can answer is left as an open item.
+- If you would rather move on with nothing answered for you, say so: the unanswered questions are recorded as open items, and the phase keeps the confidence it ended with in `STATE.md`.
 
 ### During Construction
 
-Construction opens with a **gate**: the agent tells you how many tasks the plan has, in how many waves, and asks for confirmation to start. When the harness supports isolated workspaces and some wave has more than one task, the same question offers two ways to start: **in parallel**, wave by wave, following the dependency graph in `plan/DEPEND.md`, or **sequentially**, one task at a time. Either way the result is one commit per task with the gates passing. In parallel mode each task is built in a temporary worktree of its own (in Claude Code, under `.claude/worktrees/`), which the agent removes once the task is integrated. You can answer "not now" and come back later with `/neutrino resume`.
+Before any code is written, the agent offers a **package review**: it asks whether you want the project's third-party packages checked. If you accept, it lists the ones that have a newer stable version or a version that fixes a known vulnerability (CVE), with the kind of change (patch, minor or major) and the risk, and asks which updates to apply. Each update you accept is applied on its own and verified with build, lint and the whole test suite. The ones that pass are committed:
+
+```text
+chore(deps): update lodash from 4.17.20 to 4.17.21
+
+Refs: 003-social-login, CVE-2021-23337
+```
+
+The ones that fail are put back and reported, and your code is never changed to make an update fit. Security updates that were not applied are kept in the [backlog](#future-backlog). You can skip the review, and it is not offered when the project has no dependencies yet.
+
+Then comes the Construction **gate**: the agent tells you how many tasks the plan has, in how many waves, and asks for confirmation to start. When the harness supports isolated workspaces and some wave has more than one task, the same question offers two ways to start: **in parallel**, wave by wave, following the dependency graph in `plan/DEPEND.md`, or **sequentially**, one task at a time. Either way the result is one commit per task with the gates passing. In parallel mode each task is built in a temporary worktree of its own (in Claude Code, under `.claude/worktrees/`), which the agent removes once the task is integrated. You can answer "not now" and come back later with `/neutrino resume`.
 
 After the gate, Construction runs without intervention. For each task, the agent implements it, writes the tests (unit tests for backend, e2e for frontend), runs build, lint and the whole suite, goes through a review against the acceptance criteria, and makes a commit:
 
@@ -249,7 +261,8 @@ What you decide to leave out is not lost. The agent records it in `.neutrino/BAC
 
 - the items you put **out of scope** during Ideation, and anything you leave "for later" in an answer;
 - the **Should** and **Could** requirements that did not enter the plan;
-- the **blocked tasks** you gave up on and the **open items** left at Closing.
+- the **blocked tasks** you gave up on and the **open items** left at Closing;
+- the **security updates** of third-party packages that were not applied in the package review.
 
 ```markdown
 ### B-001-2 Sign in with Apple
@@ -339,6 +352,7 @@ neutrino/
 | `neutrino-close` | Skill | Closing |
 | `codebase-analyzer` | Agent | Creates and updates `.neutrino/context/` |
 | `planner` | Agent | Generates tasks, `DEPEND.md` and `PROGRESS.md` |
+| `package-reviewer` | Agent | Lists the third-party packages with a newer stable version or a security fix and applies the updates you accept, verifying each with the gates |
 | `task-builder` | Agent | Implements one task with its tests and runs the gates |
 | `reviewer` | Agent | Checks a task against the acceptance criteria before the commit |
 

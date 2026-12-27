@@ -43,6 +43,12 @@
 
 - [unanswered question] (Q[n], `question-ideation-NN.md`)
 
+## Answered by suggestion
+
+<!-- Questions the agent answered with the suggested option after the user chose to move on. -->
+
+- Q[n], `question-ideation-NN.md`: [decision] ([One-way | Two-way])
+
 ## For later phases
 
 - [point that came up here and belongs to another phase] → [phase that will take it]

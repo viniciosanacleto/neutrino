@@ -47,7 +47,7 @@ Writing rules:
 - One requirement, one behavior. If the description needs "and also", split it.
 - Acceptance criteria use concrete values ("password with fewer than 8 characters"), not adjectives ("weak password").
 - Priority is the user's decision. Suggest, but ask when it is not obvious; `Must` means the intent is not delivered without it.
-- Do not write a requirement the user neither asked for nor confirmed. A gap becomes a question or an **Open item**, never an assumed requirement.
+- Do not write a requirement the user neither asked for nor confirmed. A gap becomes a question or an **Open item**, never an assumed requirement. The exception is the user choosing to move on with the suggested answers (`loop.md`): those requirements come from questions you wrote and answered at their request, and are listed in **Answered by suggestion**.
 
 ## Coverage summary
 

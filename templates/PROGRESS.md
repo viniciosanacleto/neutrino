@@ -10,6 +10,7 @@
 
 ## Execution
 
+- **Package review**: [Pending | Not applicable | Skipped | Done at YYYY-MM-DD HH:mm:ss]
 - **Construction gate**: [Pending | Confirmed at YYYY-MM-DD HH:mm:ss]
 - **Mode**: [- | Sequential | Parallel]
 

@@ -8,6 +8,7 @@
 - **Workspace**: [Worktree (.neutrino/worktrees/NNN-slug) | Branch]
 - **Current phase**: [phase name]
 - **Current round**: [n | -]
+- **Answers**: [User | Suggested (since round NN)]
 - **Reopening**: [- | origin: <phase> (round n) → reopened: <phase>]
 - **Next step**: [one sentence: what the next agent should do when resuming]
 - **Updated at**: [YYYY-MM-DD HH:mm:ss]
